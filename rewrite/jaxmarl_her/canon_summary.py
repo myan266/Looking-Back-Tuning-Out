@@ -23,7 +23,7 @@ CFG = {
     "Continuous \\SL{}": dict(base=K("canon_rep/cont_sl_s{}.json"), log=[], canon=K("canon_rep/cont_sl_s{}.json")),
 }
 RULES = [("none", "base"), ("naive", "base"), ("consistent", "base"), ("borrow_gate", "log"), ("canon_rel", "canon"),
-         ("canon", "canon"), ("canon_rho0", "rho0")]
+         ("canon", "canon"), ("canon_rho0", "rho0"), ("smodel", "smodel"), ("smodel_rel", "smodel")]
 RHO0 = {"MLP, learned, $K{=}3$": "mlp_K3", "Attn., learned, $K{=}3$": "attn_K3", "Attn., learned, $K{=}8$": "attn_K8",
         "Attn., $q{=}0.5$": "attn_q0.5_K3", "Attn., $q{=}0.75$": "attn_q0.75_K3", "Attn., $q{=}0.9$": "attn_q0.9_K3"}
 
@@ -42,7 +42,8 @@ def runs(files, m):
 
 summ, rows, rows_full = {}, [], []
 for lab, c in CFG.items():
-    c = dict(c, rho0=[R + f"canon_rep/rho0_{RHO0[lab]}_s{s}.json" for s in range(3)] if lab in RHO0 else [])
+    c = dict(c, rho0=[R + f"canon_rep/rho0_{RHO0[lab]}_s{s}.json" for s in range(3)] if lab in RHO0 else [],
+             smodel=[R + f"smodel/{RHO0.get(lab, 'cont_sl')}_s{s}.json" for s in range(3)])   # CHR-log (no speaker access)
     summ[lab] = {}
     for m, src in RULES:
         v = runs(c[src], m)
@@ -52,10 +53,10 @@ for lab, c in CFG.items():
         summ[lab][m] = dict(runs=[float(x.mean()) for x, _ in v], auc=[a for _, a in v], pooled=float(pool.mean()),
                             se=float(pool.std(ddof=1) / np.sqrt(len(pool))))
     t = summ[lab]["consistent"]["runs"]
-    for m in ("canon_rel", "canon"):
+    for m in ("canon_rel", "canon", "smodel"):
         if m in summ[lab] and len(summ[lab][m]["runs"]) == len(t):
             summ[lab][m]["gap_vs_tchr"] = [a - b for a, b in zip(summ[lab][m]["runs"], t)]
-    main = ["none", "naive", "consistent", "canon_rho0", "canon"]
+    main = ["none", "naive", "consistent", "canon_rho0", "canon", "smodel"]
     best = max([k for k in main if k in summ[lab]], key=lambda k: summ[lab][k]["pooled"])
     bestf = max(summ[lab], key=lambda k: summ[lab][k]["pooled"])
     cellf = lambda k: "--" if k not in summ[lab] else ((r"\textbf{%.2f}" if k == bestf else "%.2f") % summ[lab][k]["pooled"]
@@ -68,7 +69,7 @@ for lab, c in CFG.items():
     rows.append(lab + " & " + " & ".join(cell(m) for m in main) + r"\\")
     print(f"{lab:28s}", " | ".join(f"{m} {summ[lab][m]['pooled']:.3f}±{summ[lab][m]['se']:.3f} auc {np.mean(summ[lab][m]['auc']):.3f} n={len(summ[lab][m]['runs'])}"
                                     for m, _ in RULES if m in summ[lab]))
-    for m in ("canon_rel", "canon"):
+    for m in ("canon_rel", "canon", "smodel"):
         if "gap_vs_tchr" in summ[lab].get(m, {}):
             print(f"{'':28s} {m} - TCHR per run: {np.round(summ[lab][m]['gap_vs_tchr'], 3).tolist()}")
 json.dump(summ, open(R + "canon_rep/summary.json", "w"), indent=1)

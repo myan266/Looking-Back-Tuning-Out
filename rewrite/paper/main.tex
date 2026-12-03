@@ -57,8 +57,9 @@ still rises, so the failure looks like progress. We give the exact condition und
 self-confirming; from distances measured in the environment, with no fitted parameters, it predicts where communication
 is lost. The analysis yields two requirements for a replayed message: it must agree with the sample's reward goal, and
 it should not carry the speaker's noise. Canonical hindsight replay (CHR) meets both by replaying every message as the
-speaker's noiseless message for the sample's reward goal. It changes only the replay, applies to discrete and
-continuous messages, and in the lock-in model can never lock in. Over seven speaker--listener settings with three
+speaker's noiseless message for the sample's reward goal. It changes only the replay, applies to discrete and continuous messages, and in the lock-in model can never lock in.
+CHR-log, which estimates the noiseless message from the listener's own replay instead of querying the speaker, comes close to
+it. Over seven speaker--listener settings with three
 independent runs each, CHR beats regenerating a sampled message in every discrete run (pooled gains 0.04 to 0.27 success), is at or above learning without relabeling in every discrete
 setting (clearly above in four), turns heavy relabeling with an unreliable speaker from a
 liability into a gain (0.58 against 0.35 for sampled regeneration and 0.45 without relabeling when the speaker is right
@@ -111,7 +112,8 @@ where communication is lost across relabeling ratios, speaker reliabilities and 
 message drawn from the speaker's noisy policy, even for the right goal, passes the speaker's noise into the listener's
 values. CHR replaces every replayed message by the speaker's noiseless message for the sample's reward goal. It needs
 only the speaker's policy during training, as hindsight correction of messages already does \citep{ahilan2021correcting};
-it differs from that correction by using the reward goal and dropping the speaker's noise. Under it replay carries the speaker's full code at any relabeling ratio and ignoring a word is never
+it differs from that correction by using the reward goal and dropping the speaker's noise. CHR-log removes the need for
+the speaker by estimating its noiseless message from the listener's own replay. Under CHR replay carries the speaker's full code at any relabeling ratio and ignoring a word is never
 self-confirming (\cref{prop:chr}). With a scripted speaker the noiseless message is the goal's own word, so CHR's
 clearest evidence is with learned speakers.
 \item \textbf{Evidence} (\cref{sec:experiments}). CHR gives the highest sparse-reward success on discrete \SL{}, reference
@@ -269,7 +271,14 @@ trains on the speaker's own code for each goal rather than on samples from it.
 \textbf{Canonical hindsight replay} (CHR, \cref{alg:chr}) replaces the message of every replayed sample, relabeled or not,
 by the speaker's noiseless message for the sample's reward goal $k$: the most likely word $\arg\max_m\pi_s(m\mid k)$ for
 discrete messages, the deterministic actor's output without exploration noise for continuous ones. It changes nothing but
-the replay, costs one speaker evaluation per sample, and needs the speaker's policy during training. 
+the replay, costs one speaker evaluation per sample, and needs the speaker's policy during training.
+
+\emph{Without the speaker}: every stored pair of original goal and message is a sample of the speaker's policy, so its
+noiseless message can be estimated from the listener's own replay, as MADDPG infers other agents' policies from their
+actions \citep{lowe2017maddpg}. CHR-log uses, for discrete messages, the most frequent word for each goal under
+exponentially decaying counts (decay 0.99 per update), relabeling only to goals whose top word leads the runner-up by at
+least a fifth of the counts; for continuous messages it uses a running per-goal median (step 0.01), which, unlike the
+mean, clipped exploration noise does not bias. The decay lets the estimate follow a speaker whose code changes. 
 
 \begin{algorithm}[t]
 \caption{Canonical hindsight replay: one listener update.}
@@ -321,8 +330,7 @@ $d_j-d_n>\log\frac{q+(1-q)/K}{(1-q)/K}\big/\log\frac1\gamma$, the same form as $
 happens in 1.6\% of (state, word) pairs at $q=0.5$ and in none at $q\ge0.75$, so acting on the named goal costs little.
 
 CHR's sampled counterpart, teammate-consistent hindsight replay (TCHR), draws $m'\sim\pi_s(\cdot\mid k)$ for relabeled
-samples only; it escapes the trap but inherits the noise, and we use it as the main ablation. A variant that borrows messages from recent episodes and needs no access to the speaker
-is in \cref{app:rules}. Relabeled goals must be goals the speaker can name, which is why we relabel on target; the
+samples only; it escapes the trap but inherits the noise, and we use it as the main ablation. Borrowing a single logged message instead (TCHR-log) is in \cref{app:rules}. Relabeled goals must be goals the speaker can name, which is why we relabel on target; the
 speaker's own training needs no correction (\cref{app:speaker}); and in a dialogue every goal-dependent turn must be
 redrawn (\cref{app:dialogue}).
 
@@ -405,23 +413,26 @@ over training 0.28 against 0.07 with the multilayer-perceptron listener, 0.45 ag
 $K=8$) and most of the final-success gain where the listener has most to learn (0.62 against 0.27, and 0.65 against
 0.43); with the attention listener at $K=3$ and at $q=0.9$ final success is the same with and without relabeling.
 Canonicalising only relabeled samples performs within noise of CHR except with a learned speaker at $K=8$ (0.57 against
-0.65), where cleaning the original samples also helps; the variant that borrows
-messages instead of querying the speaker matches TCHR (\cref{app:rules}).
+0.65), where cleaning the original samples also helps. CHR-log, which never queries the speaker, is close to CHR: ahead with
+the attention listener at $K=3$ (0.88 against 0.85), level with the multilayer-perceptron listener, and behind at $K=8$
+(0.61 against 0.65, in every run), where each goal's estimate lags a changing speaker most; it stays far above TCHR (0.37).
+With continuous messages the running median matches CHR (0.99), while a running mean is lower in every run (0.98).
+Borrowing a single logged message only matches TCHR (\cref{app:rules}), because it keeps the speaker's noise.
 
 \begin{table}[t]
 \centering
 \caption{Canonical hindsight replay ($\rho=0.8$, sparse \SL{}): final success pooled over three independent runs of 32
-seeds, with success averaged over training in parentheses; standard errors 0.002--0.03. TCHR: sampled message for the relabeled goal; $\rho{=}0$: CHR's canonical messages without relabeling (denoising only). With a fixed speaker ($q$ rows) CHR's canonical word is the goal's own word, so CHR trains on the goal label in the speaker's code. $^1$One run. Best in bold.}
+seeds, with success averaged over training in parentheses; standard errors 0.002--0.03. TCHR: sampled message for the relabeled goal; $\rho{=}0$: CHR's canonical messages without relabeling (denoising only). CHR-log: CHR with the canonical message estimated from the listener's replay, without querying the speaker. With a fixed speaker ($q$ rows) CHR's canonical word is the goal's own word, so CHR trains on the goal label in the speaker's code. $^1$One run. Best in bold.}
 \label{tab:fixes}
 \scriptsize
 \setlength{\tabcolsep}{1pt}
-\begin{tabular}{lccccc}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lcccccc}
 \toprule
-Setting & None & Standard & TCHR & $\rho{=}0$ & CHR\\
+Setting & None & Standard & TCHR & $\rho{=}0$ & CHR & CHR-log\\
 \midrule
 \csname @@input\endcsname figures/canon_table.tex
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Speaker reliability, relabeling ratio and the lock-in condition}\label{sec:phase}
@@ -498,14 +509,16 @@ co-trained hint writer is a speaker in our sense, so relabeling the student's ta
 the same trap.
 
 \paragraph{Emergent communication.}
-Agents learn to communicate by differentiating through the channel \citep{foerster2016dial} or by reinforcement learning
-on messages \citep{lowe2017maddpg,mordatch2018emergence,kottur2017natural,lazaridou2020survey}. Inductive biases help protocols form
-\citep{eccles2019biases}, and influence should be measured by intervention \citep{lowe2019pitfalls,jaques2019social}.
+Agents learn to communicate by differentiating through the channel \citep{foerster2016dial}, whose Q-learning variant
+turned experience replay off because concurrent learners make stored messages misleading, or by reinforcement learning
+on messages \citep{lowe2017maddpg,mordatch2018emergence,kottur2017natural,lazaridou2020survey}. Inductive biases help protocols form \citep{eccles2019biases}, influence should be measured by intervention
+\citep{lowe2019pitfalls,jaques2019social}, and models of other agents can shape a learner's representation
+\citep{jaques2019social}; such losses and rewards change the learner, not its replay, and can be combined with any
+replay rule.
 Self-play protocols are often partner-specific \citep{hu2020otherplay,cope2020strangers}, and
 \citet{chauhan2026emergence} find that learned senders fail where engineered ones with the same alphabet succeed;
-our perfect-speaker experiments isolate the listener's side of that gap. Off-belief learning \citep{hu2021obl} also changes
-what replay says about a partner's past actions, there to remove arbitrary conventions rather than to keep messages
-consistent with a relabeled goal. \citet{ahilan2021correcting} regenerate replayed
+our perfect-speaker experiments isolate the listener's side of that gap. Off-belief learning \citep{hu2021obl} also replays a partner's policy under a substituted hidden state, sampled from a
+belief model, there to make past actions uninformative rather than to keep messages consistent with a relabeled goal. \citet{ahilan2021correcting} regenerate replayed
 messages for the original goal to correct staleness, which does not address the trap (\cref{tab:staleness}); CHR
 generalises their correction to the reward goal and removes the speaker's noise. ETHER \citep{denamganai2023ether} uses emergent language as the goal representation for single-agent relabeling.
 Hierarchical agents can relabel the goals a manager sends to a worker because the worker sees the goal
@@ -515,7 +528,8 @@ corresponding to goals, and our analysis shows what goes wrong when it does not.
 \section{Limitations and outlook}\label{sec:limits}
 
 CHR needs the speaker's policy during training, as message corrections in multi-agent replay already do
-\citep{ahilan2021correcting}, and goal labels to recompute rewards, as HER does. It addresses goal-dependent cheap talk,
+\citep{ahilan2021correcting}; CHR-log removes that requirement at a small cost when many goals share a changing code
+($K=8$). Both need goal labels to recompute rewards, as HER does. It addresses goal-dependent cheap talk,
 and it keeps a channel the speaker provides rather than creating one (without positive signalling every relabeling rule
 stays near the message-blind level, \cref{app:extra}). Our tasks have short episodes, \cref{prop:lockin} abstracts from exploration and function
 approximation, and the continuous-message and dialogue settings are simple. In a pilot with a 360M-parameter language
@@ -711,12 +725,13 @@ All rules below are options of the $K$-goal runner (\texttt{her\_slk.py}) and ch
 \begin{table*}[ht]
 \centering
 \caption{All replay rules on sparse \SL{} ($\rho=0.8$, three runs of 32 seeds): final success (success averaged over
-training). TCHR-log borrows a fresh episode's message, with a gated ratio; CHR-rel canonicalises relabeled samples only.}
+training). TCHR-log borrows a fresh episode's message, with a gated ratio; CHR-rel canonicalises relabeled samples only; CHR-log estimates the canonical message from the listener's own replay
+(\cref{sec:method}), and CHR-log-rel applies it to relabeled samples only.}
 \label{tab:fixes_full}
 \scriptsize
-\begin{tabular}{lcccccc}
+\begin{tabular}{lcccccccc}
 \toprule
-Setting & None & Standard & TCHR & TCHR-log & CHR-rel & CHR\\
+Setting & None & Standard & TCHR & TCHR-log & CHR-rel & CHR & CHR-log & CHR-log-rel\\
 \midrule
 \csname @@input\endcsname figures/canon_table_full.tex
 \bottomrule

@@ -51,6 +51,10 @@ p.add_argument("--listener", default="mlp", choices=["mlp", "attn"],
                help="attn: listener attends over landmarks with a message-derived query (speaker keeps the MLP)")
 p.add_argument("--gamma", type=float, default=0.9, help="discount")
 p.add_argument("--batch", type=int, default=32, help="listener minibatch size")
+p.add_argument("--sm_decay", type=float, default=0.99, help="smodel: per-update decay of the listener-side speaker model (logged goal-message counts)")
+p.add_argument("--sm_conf", type=float, default=0.2, help="smodel: use the model for a goal only if (top1 - top2) / total >= this")
+p.add_argument("--si", type=float, default=0.0, help="social influence (Jaques et al. 2019): speaker reward bonus = si x KL between the listener's action distribution under the sent message and its mean over counterfactual messages")
+p.add_argument("--moa", type=float, default=0.0, help="model of other agents (Jaques et al. 2019): weight of a supervised head predicting the listener's logged move; with --si the influence reward uses this head instead of the listener's Q-values")
 p.add_argument("--ne", type=int, default=20, help="episodes collected per update (fewer = more updates per env step)")
 a = p.parse_args()
 K = a.k
@@ -81,8 +85,9 @@ BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2, max(K, 5)
+ACT_OUT = ACT + (5 if a.moa > 0 else 0)                # MOA head: outputs ACT..ACT+4
 CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
-        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "borrow": 14, "borrow_gate": 16, "canon": 20, "canon_rel": 21}
+        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "borrow": 14, "borrow_gate": 16, "canon": 20, "canon_rel": 21, "smodel": 24, "smodel_rel": 25}
 # canon = CHR (canonical hindsight replay); canon_rel = CHR on relabeled samples only; consistent = TCHR (sampled);
 # borrow_gate = TCHR-log. Codes are kept stable so stored results remain readable.
 NEVAL = 20
@@ -108,7 +113,7 @@ class AttnNet(nn.Module):
     @nn.compact
     def __call__(self, x):
         h = self.hidden_size
-        spk = QNetwork(ACT, h, a.layers, name="speaker")(x)
+        spk = QNetwork(ACT_OUT, h, a.layers, name="speaker")(x)
         vel = x[..., :2]
         rel = x[..., 2:2 + 2 * K].reshape(x.shape[:-1] + (K, 2))
         comm = x[..., 2 + 2 * K:2 + 3 * K]
@@ -123,10 +128,12 @@ class AttnNet(nn.Module):
         z = jnp.concatenate([vel, prel, pooled], -1)
         lis = nn.Dense(5)(nn.relu(nn.Dense(h)(nn.relu(nn.Dense(h)(z)))))
         lis = jnp.concatenate([lis, jnp.zeros(lis.shape[:-1] + (ACT - 5,))], -1)
+        if a.moa > 0:
+            lis = jnp.concatenate([lis, nn.Dense(5, name="moa")(nn.relu(nn.Dense(h)(z)))], -1)
         return jnp.where(x[..., -1:] > 0.5, lis, spk)
 
 
-net = AttnNet(a.hidden) if a.listener == "attn" else QNetwork(ACT, a.hidden, a.layers)
+net = AttnNet(a.hidden) if a.listener == "attn" else QNetwork(ACT_OUT, a.hidden, a.layers)
 PADL = OBS - 2 - DL
 
 
@@ -225,11 +232,13 @@ def make_train(code0, code1=None):
             return jnp.concatenate([evaluate(params, r1, chan), intervene(params, r2, 0, chan), intervene(params, r3, T // 2, chan)])
 
         def update(carry, it):
-            params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM = carry
+            params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM, ema = carry
             eps = eps_sched(it)
             code = code0 if code1 is None else jnp.where(it >= int(a.switch_at * NU), code1, code0)
             ep, rng = rollout(params, rng, eps, NE, chan=chan)
             chan = 0.999 * chan + jax.nn.one_hot(ep["goal"], K).T @ jax.nn.one_hot(ep["msg"], K)   # logged channel counts
+            # smodel: listener-side speaker model from logged (stored goal, message) pairs, recency-weighted; no speaker access
+            ema = a.sm_decay * ema + jax.nn.one_hot(ep["goal"], K).T @ jax.nn.one_hot(ep["msg"], K)
             idx = (it * NE + jnp.arange(NE)) % BUF_EP
             buf = jax.tree.map(lambda b_, e: b_.at[idx].set(e), buf, ep)
             filled = jnp.minimum((it + 1) * NE, BUF_EP)
@@ -250,7 +259,7 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 14) | (code == 20) | (code == 21))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 14) | (code == 20) | (code == 21) | (code == 24) | (code == 25))
             # borrow_gate (TCHR-log): borrowed messages with ratio rho * (1 - I(Z;M) / I(G;M)) from decayed counts: relabel
             # heavily while the listener ignores words, back off to original data once it listens
             gate = jnp.clip(mutual_info(dZM) / jnp.maximum(mutual_info(chan), 1e-3), 0.0, 1.0)
@@ -260,6 +269,11 @@ def make_train(code0, code1=None):
             rel_any = (jax.random.uniform(jax.random.fold_in(r4, 1), (B,)) < a.ratio) & (code == 10)
             goal = jnp.where(rel_any, jax.random.randint(jax.random.fold_in(r4, 2), (B,), 0, K), goal)
             rel = rel | rel_any
+            # smodel(_rel): relabel only to goals the speaker model is confident about (otherwise keep the original sample)
+            sm_ok = (ema.max(-1) - jnp.sort(ema, -1)[:, -2]) >= a.sm_conf * jnp.maximum(ema.sum(-1), 1e-6)
+            smc = (code == 24) | (code == 25)
+            rel = jnp.where(smc, rel & sm_ok[ach], rel)
+            goal = jnp.where(smc, jnp.where(rel, ach, g0), goal)
             m_goal = speak(params, goal, r5, eps)          # under the (possibly relabeled) reward goal
             m_orig = speak(params, g0, r6, eps)            # under the original goal
             msg = jnp.where(rel & ((code == 2) | (code == 10)), m_goal, m0)
@@ -274,6 +288,9 @@ def make_train(code0, code1=None):
             # canon_rel: only relabeled samples. For the fixed channel (correct w.p. q, else uniform) the mode is the goal.
             m_mode = goal if a.fixed_speaker >= 0 else speak(params, goal, r5, 0.0)
             msg = jnp.where((code == 20) | (rel & (code == 21)), m_mode, msg)
+            # smodel: every confident sample gets the model's most likely word for its reward goal; smodel_rel: relabeled only
+            m_sm = jnp.argmax(ema[goal], -1)
+            msg = jnp.where(((code == 24) & sm_ok[goal]) | (rel & (code == 25)), m_sm, msg)
             moh = jax.nn.one_hot(msg, K)
             moh = jnp.where((rel & (code == 5))[:, None], 0.0, moh)   # mask: relabeled samples carry no message
             moh = jnp.where((rel & (code == 6))[:, None], -1.0, moh)  # mask with a null token distinct from "no message yet"
@@ -297,6 +314,16 @@ def make_train(code0, code1=None):
             kk = jax.random.randint(r7, (B,), 0, K)
             dk = jnp.sum((pos[:, 1:, 1] - pos[ar, 1:, 2 + kk]) ** 2, -1)
             ys = (dk < a.radius ** 2).any(-1).astype(jnp.float32) if a.reward == "sparse" else -dk.mean(-1)
+            if a.si > 0:   # social influence: how much the sent message shifts the listener's policy (counterfactual over words)
+                t1 = jnp.maximum(t, 1)
+                oall = jax.vmap(lambda m: jax.vmap(listener_obs)(pos[ar, t1], vel[ar, t1],
+                                                                jnp.broadcast_to(m, (B, K))))(jnp.eye(K))
+                out = net.apply(params, oall)
+                pa = jax.nn.softmax(out[..., ACT:ACT + 5], -1) if a.moa > 0 else jax.nn.softmax(out[..., :5] / 0.1, -1)  # K x B x 5
+                ps_m = pa[m0, ar]                                                               # B x 5, under the sent word
+                marg = pa.mean(0)
+                infl = jnp.sum(ps_m * (jnp.log(ps_m + 1e-8) - jnp.log(marg + 1e-8)), -1)
+                ys = ys + a.si * jax.lax.stop_gradient(infl)
 
             def loss_fn(pp):
                 ql = jnp.take_along_axis(net.apply(pp, o0)[:, :5], mv[:, None], -1)[:, 0]
@@ -306,6 +333,9 @@ def make_train(code0, code1=None):
                 ps = -(H(pi.mean(0)) - H(pi).mean())
                 td = jnp.where(code == 8, jnp.sum(wis * (ql - y) ** 2) / jnp.maximum(wis.sum(), 1e-6), jnp.mean((ql - y) ** 2))
                 loss = td + jnp.mean((qs - ys) ** 2) + a.ps * ps
+                if a.moa > 0:   # MOA: predict the listener's logged move from its observation
+                    lg = net.apply(pp, o0)[:, ACT:ACT + 5]
+                    loss = loss - a.moa * jnp.mean(jnp.take_along_axis(jax.nn.log_softmax(lg), mv[:, None], -1))
                 if a.pl > 0:   # positive listening: actions should depend on which word is heard
                     oall = jax.vmap(lambda m: jax.vmap(listener_obs)(pos[ar, t], vel[ar, t],
                                                                     jnp.broadcast_to(m, (B, K))))(jnp.eye(K))
@@ -331,11 +361,11 @@ def make_train(code0, code1=None):
             cKM = jnp.where(is_eval, 0.0, cKM)
             cGM = jnp.where(is_eval, 0.0, cGM)
             cZM = jnp.where(is_eval, 0.0, cZM)
-            return (params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM), (ev, mi, snap)
+            return (params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM, ema), (ev, mi, snap)
 
         z = jnp.zeros((K, K))
-        (params, *_, chan, _), (evs, mis, snaps) = jax.lax.scan(
-            update, (params, params, opt, buf, rng, jnp.zeros((K, K + 1)), z, z, z, z), jnp.arange(NU))
+        (params, *_, chan, _, _), (evs, mis, snaps) = jax.lax.scan(
+            update, (params, params, opt, buf, rng, jnp.zeros((K, K + 1)), z, z, z, z, z), jnp.arange(NU))
         sel = jnp.arange(NU // NEVAL - 1, NU, NU // NEVAL)[:NEVAL]
         rng, re = jax.random.split(rng)
         return evs[sel], mis[sel], snaps[sel], evaluate_final(params, re, chan), params

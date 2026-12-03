@@ -26,6 +26,7 @@ p.add_argument("--grad_steps", type=int, default=8, help="gradient steps per 500
 p.add_argument("--hidden", type=int, default=128)
 p.add_argument("--oracle_msg", action="store_true", help="sanity check: speaker sends one-hot(goal)")
 p.add_argument("--methods", default="none,naive,consistent")
+p.add_argument("--sm_lr", type=float, default=0.01, help="smodel: step size of the per-goal running median/mean of logged messages")
 p.add_argument("--out", default="results/sl_cont.json")
 p.add_argument("--seed", type=int, default=0)
 a = p.parse_args()
@@ -37,7 +38,7 @@ NU = int(a.timesteps // (NE * T))
 BUF_EP = int(1e5 // T)
 LEARN_START = 10000
 TAU, POL_NOISE, NOISE_CLIP, ACT_NOISE = 0.005, 0.1, 0.25, 0.1
-CODE = {"none": 0, "naive": 1, "consistent": 2, "canon_rel": 3, "canon": 4}
+CODE = {"none": 0, "naive": 1, "consistent": 2, "canon_rel": 3, "canon": 4, "smodel": 5, "smodel_rel": 6, "smean": 7}
 
 
 class MLP(nn.Module):
@@ -129,7 +130,7 @@ def make_train(code):
             return jnp.concatenate([evaluate1(P, rng, False), evaluate1(P, rng, True), spread[None]])
 
         def grad_step(carry, k):
-            P, O, rng, it, sig, filled, buf = carry
+            P, O, rng, it, sig, filled, buf, med, avg = carry
             rng, r1, r2, r3, r4, r5, r6, r7 = jax.random.split(rng, 8)
             ei = jax.random.randint(r1, (B,), 0, filled)
             t = jax.random.randint(r2, (B,), 0, T)
@@ -151,8 +152,14 @@ def make_train(code):
             goal = jnp.where(rel, ach, g0)
             # consistent: sampled message for the reward goal (with exploration noise); canon_rel: the speaker's noiseless
             # (most likely) message for the relabeled goal; canon: noiseless message for the reward goal on every sample
-            regen = (rel & ((code == 2) | (code == 3))) | (code == 4)
+            regen = (rel & ((code == 2) | (code == 3) | (code == 6))) | (code == 4) | (code == 5) | (code == 7)
             m_new = message(P["sa"], goal, r5, jnp.where(code >= 3, 0.0, sig))
+            # smodel(_rel): listener-side speaker model, the running per-goal median of logged messages (no speaker
+            # access; robust to the clipped exploration noise); smean: running per-goal mean (biased by clipping)
+            if code in (5, 6):
+                m_new = med[goal]
+            elif code == 7:
+                m_new = avg[goal]
             c_t = jnp.where(regen[:, None], jnp.where(t[:, None] > 0, m_new, 0.0), comm[ar, t])
             c_t1 = jnp.where(regen[:, None], m_new, comm[ar, t + 1])
             o0 = jax.vmap(lobs)(pos[ar, t], vel[ar, t], c_t)
@@ -204,21 +211,26 @@ def make_train(code):
             P2["ta"] = jax.tree.map(lambda t_, s_: jnp.where(learn & delay, (1 - TAU) * t_ + TAU * s_, t_), P["ta"], P2["a"])
             P2["tc"] = jax.tree.map(lambda t_, s_: jnp.where(learn, (1 - TAU) * t_ + TAU * s_, t_), P["tc"], P2["c"])
             O2 = dict(a=keep(O_a, O["a"]), c=keep(O_c, O["c"]), s=keep(O_s, O["s"]))
-            return (P2, O2, rng, it, sig, filled, buf), None
+            return (P2, O2, rng, it, sig, filled, buf, med, avg), None
 
         def update(carry, it):
-            P, O, buf, rng = carry
+            P, O, buf, rng, med, avg = carry
             sig = snoise(it)
             ep, rng = rollout(P, rng, sig, NE)
+            oh = jax.nn.one_hot(ep["goal"], K)                                   # NE x K
+            cnt = oh.sum(0)[:, None]
+            sgn = jnp.sign(ep["msg"][None] - med[:, None])                       # K x NE x V
+            med = med + a.sm_lr * jnp.where(cnt > 0, (oh.T[:, :, None] * sgn).sum(1) / jnp.maximum(cnt, 1), 0.0)
+            avg = avg + a.sm_lr * jnp.where(cnt > 0, (oh.T @ ep["msg"]) / jnp.maximum(cnt, 1) - avg, 0.0)
             idx = (it * NE + jnp.arange(NE)) % BUF_EP
             buf = jax.tree.map(lambda b_, e: b_.at[idx].set(e), buf, ep)
             filled = jnp.minimum((it + 1) * NE, BUF_EP)
-            (P, O, rng, *_), _ = jax.lax.scan(grad_step, (P, O, rng, it, sig, filled, buf), jnp.arange(a.grad_steps))
+            (P, O, rng, *_), _ = jax.lax.scan(grad_step, (P, O, rng, it, sig, filled, buf, med, avg), jnp.arange(a.grad_steps))
             rng, re = jax.random.split(rng)
             ev = jax.lax.cond(it % (NU // 20) == 0, lambda: evaluate(P, re), lambda: jnp.zeros(5))
-            return (P, O, buf, rng), ev
+            return (P, O, buf, rng, med, avg), ev
 
-        (P, *_), evs = jax.lax.scan(update, (P, O, buf, rng), jnp.arange(NU))
+        (P, *_), evs = jax.lax.scan(update, (P, O, buf, rng, jnp.full((K, V), 0.5), jnp.full((K, V), 0.5)), jnp.arange(NU))
         rng, re = jax.random.split(rng)
         return evs[:: NU // 20], evaluate(P, re)
 

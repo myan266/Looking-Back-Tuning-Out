@@ -1,0 +1,49 @@
+### --seed 0 --k 8 --seeds 32 --listener attn --methods smodel,smodel_rel --out results/smodel/attn_K8_s0.json
+K=8 smodel       return  -38.22 ± 1.61 | success 0.611 ± 0.031 | msg-use 0.485 / 19.19 | distinct 7.7/8 | I(G;M) 2.55 I(K;M) 2.73 I(Z;M) 1.35 bits | AUC 0.420 | counterfactual follow 0.608 stay 0.059 | mid-swap follow 0.458 stay 0.080 | cross-play 0.094 (134s)
+K=8 smodel_rel   return  -41.00 ± 1.84 | success 0.592 ± 0.033 | msg-use 0.466 / 17.91 | distinct 7.3/8 | I(G;M) 2.48 I(K;M) 2.59 I(Z;M) 1.27 bits | AUC 0.409 | counterfactual follow 0.593 stay 0.056 | mid-swap follow 0.448 stay 0.083 | cross-play 0.091 (175s)
+### --seed 0 --k 3 --seeds 32 --methods smodel,smodel_rel --out results/smodel/mlp_K3_s0.json
+K=3 smodel       return  -37.01 ± 3.24 | success 0.620 ± 0.024 | msg-use 0.401 / 22.33 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 1.00 bits | AUC 0.262 | counterfactual follow 0.622 stay 0.008 | mid-swap follow 0.422 stay 0.019 | cross-play 0.233 (42s)
+K=3 smodel_rel   return  -51.02 ± 5.93 | success 0.614 ± 0.027 | msg-use 0.404 / 20.84 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.46 I(Z;M) 0.96 bits | AUC 0.272 | counterfactual follow 0.615 stay 0.008 | mid-swap follow 0.400 stay 0.015 | cross-play 0.216 (65s)
+### --seed 0 --k 3 --seeds 32 --listener attn --methods smodel,smodel_rel --out results/smodel/attn_K3_s0.json
+K=3 smodel       return  -22.70 ± 1.19 | success 0.909 ± 0.023 | msg-use 0.574 / 25.19 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.52 I(Z;M) 1.17 bits | AUC 0.657 | counterfactual follow 0.906 stay 0.048 | mid-swap follow 0.641 stay 0.050 | cross-play 0.352 (83s)
+K=3 smodel_rel   return  -26.78 ± 1.59 | success 0.842 ± 0.033 | msg-use 0.516 / 22.23 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.40 I(Z;M) 1.06 bits | AUC 0.615 | counterfactual follow 0.842 stay 0.065 | mid-swap follow 0.603 stay 0.073 | cross-play 0.321 (119s)
+### --seed 0 --k 3 --seeds 32 --listener attn --fixed_speaker 0.5 --methods smodel,smodel_rel --out results/smodel/attn_q0.5_K3_s0.json
+K=3 smodel       return  -35.97 ± 0.76 | success 0.606 ± 0.015 | msg-use 0.273 / 11.80 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 1.48 I(Z;M) 1.11 bits | AUC 0.439 | counterfactual follow 0.609 stay 0.200 | mid-swap follow 0.479 stay 0.203 | cross-play - (74s)
+K=3 smodel_rel   return  -36.40 ± 0.82 | success 0.586 ± 0.017 | msg-use 0.254 / 11.08 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 1.02 I(Z;M) 1.06 bits | AUC 0.433 | counterfactual follow 0.590 stay 0.208 | mid-swap follow 0.475 stay 0.205 | cross-play - (108s)
+### --seed 1 --k 8 --seeds 32 --listener attn --methods smodel,smodel_rel --out results/smodel/attn_K8_s1.json
+K=8 smodel       return  -39.35 ± 1.56 | success 0.623 ± 0.028 | msg-use 0.494 / 19.25 | distinct 7.8/8 | I(G;M) 2.56 I(K;M) 2.80 I(Z;M) 1.35 bits | AUC 0.413 | counterfactual follow 0.628 stay 0.054 | mid-swap follow 0.472 stay 0.081 | cross-play 0.100 (71s)
+K=8 smodel_rel   return  -38.37 ± 1.66 | success 0.630 ± 0.027 | msg-use 0.506 / 20.70 | distinct 7.5/8 | I(G;M) 2.51 I(K;M) 2.62 I(Z;M) 1.43 bits | AUC 0.412 | counterfactual follow 0.633 stay 0.049 | mid-swap follow 0.464 stay 0.071 | cross-play 0.099 (112s)
+### --seed 1 --k 3 --seeds 32 --methods smodel,smodel_rel --out results/smodel/mlp_K3_s1.json
+K=3 smodel       return  -39.31 ± 3.92 | success 0.665 ± 0.020 | msg-use 0.437 / 21.47 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 1.03 bits | AUC 0.290 | counterfactual follow 0.663 stay 0.008 | mid-swap follow 0.447 stay 0.013 | cross-play 0.165 (33s)
+K=3 smodel_rel   return  -40.88 ± 3.24 | success 0.654 ± 0.022 | msg-use 0.430 / 21.67 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.47 I(Z;M) 1.01 bits | AUC 0.286 | counterfactual follow 0.641 stay 0.008 | mid-swap follow 0.440 stay 0.011 | cross-play 0.189 (55s)
+### --seed 1 --k 3 --seeds 32 --listener attn --methods smodel,smodel_rel --out results/smodel/attn_K3_s1.json
+K=3 smodel       return  -25.97 ± 1.43 | success 0.840 ± 0.028 | msg-use 0.505 / 22.40 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.46 I(Z;M) 1.07 bits | AUC 0.606 | counterfactual follow 0.842 stay 0.076 | mid-swap follow 0.607 stay 0.078 | cross-play 0.301 (68s)
+K=3 smodel_rel   return  -23.59 ± 1.23 | success 0.885 ± 0.026 | msg-use 0.543 / 24.57 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.42 I(Z;M) 1.14 bits | AUC 0.649 | counterfactual follow 0.882 stay 0.061 | mid-swap follow 0.634 stay 0.059 | cross-play 0.267 (104s)
+### --seed 1 --k 3 --seeds 32 --listener attn --fixed_speaker 0.5 --methods smodel,smodel_rel --out results/smodel/attn_q0.5_K3_s1.json
+K=3 smodel       return  -37.22 ± 1.16 | success 0.562 ± 0.024 | msg-use 0.236 / 10.65 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 1.44 I(Z;M) 1.00 bits | AUC 0.408 | counterfactual follow 0.565 stay 0.206 | mid-swap follow 0.456 stay 0.209 | cross-play - (57s)
+K=3 smodel_rel   return  -36.75 ± 0.93 | success 0.598 ± 0.018 | msg-use 0.262 / 11.60 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 1.04 I(Z;M) 1.08 bits | AUC 0.432 | counterfactual follow 0.598 stay 0.199 | mid-swap follow 0.470 stay 0.203 | cross-play - (92s)
+### --seed 2 --k 8 --seeds 32 --listener attn --methods smodel,smodel_rel --out results/smodel/attn_K8_s2.json
+K=8 smodel       return  -39.72 ± 1.48 | success 0.600 ± 0.026 | msg-use 0.475 / 19.66 | distinct 7.7/8 | I(G;M) 2.57 I(K;M) 2.71 I(Z;M) 1.38 bits | AUC 0.423 | counterfactual follow 0.599 stay 0.059 | mid-swap follow 0.439 stay 0.074 | cross-play 0.084 (84s)
+K=8 smodel_rel   return  -38.53 ± 1.66 | success 0.625 ± 0.033 | msg-use 0.504 / 21.23 | distinct 7.5/8 | I(G;M) 2.52 I(K;M) 2.61 I(Z;M) 1.44 bits | AUC 0.421 | counterfactual follow 0.617 stay 0.049 | mid-swap follow 0.454 stay 0.064 | cross-play 0.138 (125s)
+### --seed 2 --k 3 --seeds 32 --methods smodel,smodel_rel --out results/smodel/mlp_K3_s2.json
+K=3 smodel       return  -51.76 ± 6.04 | success 0.570 ± 0.028 | msg-use 0.371 / 19.06 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 0.87 bits | AUC 0.243 | counterfactual follow 0.568 stay 0.010 | mid-swap follow 0.372 stay 0.016 | cross-play 0.128 (36s)
+K=3 smodel_rel   return  -38.47 ± 3.54 | success 0.636 ± 0.023 | msg-use 0.414 / 21.89 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.46 I(Z;M) 1.01 bits | AUC 0.270 | counterfactual follow 0.645 stay 0.008 | mid-swap follow 0.430 stay 0.015 | cross-play 0.165 (58s)
+### --seed 2 --k 3 --seeds 32 --listener attn --methods smodel,smodel_rel --out results/smodel/attn_K3_s2.json
+K=3 smodel       return  -21.46 ± 1.24 | success 0.897 ± 0.025 | msg-use 0.563 / 25.50 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.51 I(Z;M) 1.15 bits | AUC 0.641 | counterfactual follow 0.896 stay 0.053 | mid-swap follow 0.641 stay 0.058 | cross-play 0.356 (63s)
+K=3 smodel_rel   return  -25.04 ± 1.62 | success 0.871 ± 0.031 | msg-use 0.540 / 23.54 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.42 I(Z;M) 1.11 bits | AUC 0.631 | counterfactual follow 0.870 stay 0.067 | mid-swap follow 0.619 stay 0.071 | cross-play 0.358 (99s)
+### --seed 2 --k 3 --seeds 32 --listener attn --fixed_speaker 0.5 --methods smodel,smodel_rel --out results/smodel/attn_q0.5_K3_s2.json
+K=3 smodel       return  -35.06 ± 0.84 | success 0.596 ± 0.018 | msg-use 0.257 / 11.42 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 1.47 I(Z;M) 1.06 bits | AUC 0.424 | counterfactual follow 0.596 stay 0.204 | mid-swap follow 0.474 stay 0.202 | cross-play - (66s)
+K=3 smodel_rel   return  -37.75 ± 1.70 | success 0.576 ± 0.022 | msg-use 0.244 / 10.71 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 1.03 I(Z;M) 1.04 bits | AUC 0.401 | counterfactual follow 0.576 stay 0.202 | mid-swap follow 0.464 stay 0.204 | cross-play - (101s)
+### continuous S-L seed 0
+smodel      return  -12.35 ± 0.09 | success 0.991 ± 0.002 | msg-use: return gap  33.32 ± 0.30, success gap 0.658 | msg spread 1.39 | AUC -18.40 (107s)
+smodel_rel  return  -12.76 ± 0.10 | success 0.989 ± 0.001 | msg-use: return gap  33.09 ± 0.30, success gap 0.656 | msg spread 1.39 | AUC -17.61 (157s)
+smean       return  -12.43 ± 0.08 | success 0.978 ± 0.004 | msg-use: return gap  33.20 ± 0.28, success gap 0.648 | msg spread 1.39 | AUC -18.79 (205s)
+### continuous S-L seed 1
+smodel      return  -12.59 ± 0.10 | success 0.984 ± 0.003 | msg-use: return gap  33.41 ± 0.35, success gap 0.644 | msg spread 1.39 | AUC -19.41 (74s)
+smodel_rel  return  -12.96 ± 0.15 | success 0.986 ± 0.002 | msg-use: return gap  33.30 ± 0.35, success gap 0.646 | msg spread 1.38 | AUC -17.81 (123s)
+smean       return  -12.64 ± 0.12 | success 0.977 ± 0.004 | msg-use: return gap  33.32 ± 0.36, success gap 0.640 | msg spread 1.39 | AUC -21.33 (170s)
+### continuous S-L seed 2
+smodel      return  -12.41 ± 0.07 | success 0.987 ± 0.002 | msg-use: return gap  32.90 ± 0.24, success gap 0.653 | msg spread 1.40 | AUC -21.14 (75s)
+smodel_rel  return  -12.79 ± 0.11 | success 0.989 ± 0.001 | msg-use: return gap  32.79 ± 0.25, success gap 0.653 | msg spread 1.39 | AUC -18.36 (124s)
+smean       return  -12.53 ± 0.09 | success 0.980 ± 0.003 | msg-use: return gap  32.81 ± 0.25, success gap 0.646 | msg spread 1.39 | AUC -20.25 (172s)
+DONE
