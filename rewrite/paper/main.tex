@@ -49,7 +49,7 @@
 \begin{abstract}
 Hindsight relabeling lets a goal-conditioned agent learn from failure by pretending, after the fact, that it had been
 asked to reach whatever it reached. We show that when a learning teammate observes the goal and tells a goal-blind
-learner about it, relabeling keeps the learner from ever learning what the teammate says: each relabeled sample pairs
+learner about it, relabeling can keep the learner from learning what the teammate says: each relabeled sample pairs
 the stored message with whatever the learner happened to reach, so a learner that starts out ignoring messages finds in
 its replay that messages can be ignored. On JaxMARL's speaker--listener task the information that replayed messages
 carry about reward goals drains from a peak of 1.20 to 0.17 bits while the speaker's channel stays at 1.34, and return
@@ -59,10 +59,10 @@ is lost. The analysis yields two requirements for a replayed message: it must ag
 it should not carry the speaker's noise. Canonical hindsight replay (CHR) meets both by replaying every message as the
 speaker's noiseless message for the sample's reward goal. It changes only the replay, applies to discrete and
 continuous messages, and in the lock-in model can never lock in. Over seven speaker--listener settings with three
-independent runs each, CHR beats regenerating a sampled message in every discrete run (by up to 0.31 success), beats
-learning without relabeling in every discrete setting, turns heavy relabeling with an unreliable speaker from a
+independent runs each, CHR beats regenerating a sampled message in every discrete run (pooled gains 0.04 to 0.27 success), is at or above learning without relabeling in every discrete
+setting (clearly above in four), turns heavy relabeling with an unreliable speaker from a
 liability into a gain (0.58 against 0.35 for sampled regeneration and 0.45 without relabeling when the speaker is right
-half the time), and with continuous messages reaches the same ceiling faster.
+half the time), and with continuous messages reaches the same ceiling as sampled regeneration.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -110,9 +110,10 @@ where communication is lost across relabeling ratios, speaker reliabilities and 
 \item \textbf{Canonical hindsight replay} (\cref{sec:method}). A replayed message must agree with the reward goal, and a
 message drawn from the speaker's noisy policy, even for the right goal, passes the speaker's noise into the listener's
 values. CHR replaces every replayed message by the speaker's noiseless message for the sample's reward goal. It needs
-only the speaker's policy during training, as hindsight correction of messages already does \citep{ahilan2021correcting},
-and under it replay carries the speaker's full code at any relabeling ratio and ignoring a word is never
-self-confirming (\cref{prop:chr}).
+only the speaker's policy during training, as hindsight correction of messages already does \citep{ahilan2021correcting};
+it differs from that correction by using the reward goal and dropping the speaker's noise. Under it replay carries the speaker's full code at any relabeling ratio and ignoring a word is never
+self-confirming (\cref{prop:chr}). With a scripted speaker the noiseless message is the goal's own word, so CHR's
+clearest evidence is with learned speakers.
 \item \textbf{Evidence} (\cref{sec:experiments}). CHR gives the highest sparse-reward success on discrete \SL{}, reference
 and hold the door and matches the ceiling on continuous \SL{}, in three independent runs each. It beats a sampled-message
 ablation in every run of six discrete speaker--listener settings, and is at or above learning without relabeling in
@@ -178,10 +179,11 @@ its message.
 
 \begin{lemma}[Dilution]\label{lem:dilution}
 Let $B$ indicate that a sample was relabeled, with $\Pr(B=1)=\rho$, and let $G,Z,K,M$ be the original, hindsight and
-reward goals and the stored message. If relabeled samples keep their message and $B$ is independent of $(G,Z,M)$ (on-target relabeling violates this and changes the realised relabeled fraction, \cref{app:proofs}), then
+reward goals and the stored message. If relabeled samples keep their message and $B$ is independent of $(G,Z,M)$ then
 $\MI_{\text{train}}(K;M)\le(1-\rho)\,\MI(G;M)+\rho\,\MI(Z;M)$, and $\MI(Z;M)=0$ if the listener's behaviour does not depend
 on the message.
 \end{lemma}
+On-target relabeling violates the independence assumption and changes the realised relabeled fraction (\cref{app:proofs}).
 
 The proof is the chain rule (\cref{app:proofs}). Every listener starts out ignoring messages, so at first
 $\MI(Z;M)=0$ and the relabeled fraction of replay carries nothing. The lemma concerns marginal information; given the
@@ -206,8 +208,7 @@ $j$ after $m_j$ if and only if
 d_j(o)-d_n(o)&\;\ge\;s^*=\frac{\log(w_j/w_n)}{\log(1/\gamma)},\\
 w_j&=\frac{1-\rho}{K}\Big(q+\frac{1-q}{K}\Big),
 \end{align*}
-with $w_n=\rho/K+(1-\rho)(1-q)/K^2$ under standard relabeling and $w_n=\rho(1-q)/K+(1-\rho)(1-q)/K^2$ when relabeled samples get a message sampled from the speaker for $n$ (the sampled-message ablation TCHR,
-\cref{sec:method}). With a perfect speaker TCHR has $w_n=0$ and never locks in.
+with $w_n=\rho/K+(1-\rho)(1-q)/K^2$ under standard relabeling and $w_n=\rho(1-q)/K+(1-\rho)(1-q)/K^2$ when relabeled samples get a message sampled from the speaker for $n$ (teammate-consistent hindsight replay, TCHR, the sampled-message ablation of our method in \cref{sec:method}). With a perfect speaker TCHR has $w_n=0$ and never locks in.
 \end{proposition}
 
 \begin{proof}[Proof sketch]
@@ -224,8 +225,7 @@ point of greedy improvement on its own replay, in the sense of a self-confirming
 fraction among samples from which a landmark is later reached, which equals the nominal ratio once the listener reaches
 landmarks reliably, and distances are taken from the episode's initial state. It turns the trap into a geometric
 question: ignoring a word is self-confirming in the states where the
-landmark the listener already reaches is at least $s^*$ steps closer than the named one. Three consequences follow.
-Because $s^*$ falls as $\rho$ grows and distances vary across states, the fraction of locked-in states grows
+landmark the listener already reaches is at least $s^*$ steps closer than the named one. Because $s^*$ falls as $\rho$ grows and distances vary across states, the fraction of locked-in states grows
 continuously, so there is no sharp critical ratio; message use under standard relabeling roughly halves with each 0.1 of $\rho$
 and is indistinguishable from zero from $\rho=0.5$ (\cref{app:ratio}). With $\gamma=0.9$ and a perfect speaker, standard relabeling locks in a state
 once $\rho\ge1/(1+\gamma^{d_n-d_j})$, which for a typical advantage of four steps is about 0.4. TCHR can also lock in,
@@ -238,8 +238,8 @@ what lets a listener that is not locked in discover the named landmark, and from
 reward. The speaker's channel $\MI(G;M)$ reaches 1.34 bits early and is the same under every rule, so the speaker is not
 what fails. Under standard relabeling the replay information $\MI(K;M)$ starts near the speaker's value and drains to
 0.17 bits as the listener learns to reach landmarks, which is when on-target relabeling starts to apply to most samples.
-Grounding $\MI(Z;M)$ and message use stay at zero. Without relabeling the replay keeps its 1.34 bits and the listener
-eventually listens (grounding 0.29 bits, message use 0.169; this figure uses the $K$-goal runner, \cref{app:extra}).
+$\MI(Z;M)$, which measures whether the landmark reached depends on the message, and message use stay at zero. Without relabeling the replay keeps its 1.34 bits and the listener
+eventually listens ($\MI(Z;M)$ of 0.29 bits, message use 0.169; this figure uses the $K$-goal runner, \cref{app:extra}).
 Standard relabeling still raises success, from 0.253 to 0.330, because reaching the nearest landmark succeeds one time
 in three; its standard error of 0.008 shows the same message-blind policy being learned on every seed. The trap mainly prevents a protocol from forming rather than destroying one: switching a communicating listener to standard relabeling for $10^7$ steps lowers message use only from 0.148 to
 0.097, while switching a trapped listener to TCHR raises it from zero to 0.127 (\cref{app:switch}).
@@ -256,8 +256,10 @@ one-to-one), as \cref{prop:chr}(i) states.}
 
 \section{Canonical hindsight replay}\label{sec:method}
 
-The analysis locates the harm. Relabeling is valuable because it adds rewarded navigation data; it hurts because a
-replayed message does not match the sample's reward goal. Matching is not enough, however. A message drawn from the
+CHR changes the message correction of \citet{ahilan2021correcting} in two ways: it queries the speaker for the sample's
+reward goal rather than its original goal, which removes lock-in (\cref{prop:chr}), and it drops the speaker's noise,
+whose effect alone the $\rho{=}0$ column of \cref{tab:fixes} isolates. Relabeling is valuable because it adds rewarded
+navigation data; it hurts only because a replayed message does not match the sample's reward goal. Matching is not enough, however. A message drawn from the
 speaker's policy for the right goal still carries the speaker's noise: its exploration, its unreliability, and words it
 shares between goals. By \cref{eq:listener}, the listener's value for a word averages over every goal the word was
 replayed with, so noisy words give blurred values, and in \cref{prop:lockin} the relabeled samples of a noisy speaker
@@ -267,10 +269,7 @@ trains on the speaker's own code for each goal rather than on samples from it.
 \textbf{Canonical hindsight replay} (CHR, \cref{alg:chr}) replaces the message of every replayed sample, relabeled or not,
 by the speaker's noiseless message for the sample's reward goal $k$: the most likely word $\arg\max_m\pi_s(m\mid k)$ for
 discrete messages, the deterministic actor's output without exploration noise for continuous ones. It changes nothing but
-the replay, costs one speaker evaluation per sample, and needs the speaker's policy during training. CHR is the
-communication correction of \citet{ahilan2021correcting}, which re-queries the current speaker for a stored sample,
-evaluated at the sample's reward goal and with the speaker's noise removed; the analysis above says why each of the two
-changes matters.
+the replay, costs one speaker evaluation per sample, and needs the speaker's policy during training. 
 
 \begin{algorithm}[t]
 \caption{Canonical hindsight replay: one listener update.}
@@ -374,17 +373,18 @@ against 0.275 and 0.172), ahead of TCHR in every run of all three; on continuous
 their best ratios does not change the picture (\cref{app:ratio}), and with the tasks' original dense rewards standard
 relabeling lowers return and the sampled-message ablation TCHR recovers it (\cref{app:extra}).
 
-\Cref{tab:staleness} rules out simpler explanations. Refreshing stale messages for their original goal
+\Cref{tab:staleness} tests three other explanations. Refreshing stale messages for their original goal
 \citep{ahilan2021correcting} keeps the replay's information at the speaker's level but leaves the trap exactly as it was
 ($\MI(K;M)$ of 0.16 bits, message use 0.001): the problem is the pairing of messages with relabeled goals, not their age.
 A positive-listening bias \citep{eccles2019biases} leaves the listener message-blind. Importance weighting by
 $\pi_s(m\mid z)/\pi_s(m\mid g)$ escapes the trap but adds nothing over learning without relabeling (0.213 against 0.239,
-three runs): with near-greedy speakers it simply drops the misleading samples, whereas redrawing the message turns them into samples whose message matches the reward goal, which is where the
+three runs): with near-greedy speakers it drops the misleading samples, whereas redrawing the message turns them into samples whose message matches the reward goal, which is where the
 speed comes from. Masking variants are in \cref{app:baselines}.
 
 \subsection{CHR across speaker--listener settings}\label{sec:fixes}
 
-\Cref{tab:fixes} compares CHR with learning without relabeling, standard relabeling and its sampled-message ablation
+CHR beats its sampled-message ablation in all 18 discrete runs, and its gains are largest where the speaker is noisy
+or still learning. \Cref{tab:fixes} compares CHR with learning without relabeling, standard relabeling and its sampled-message ablation
 TCHR in seven speaker--listener settings: a learned speaker with the multilayer-perceptron listener and with the
 attention listener at $K=3$ and 8, a fixed speaker that is right with probability $q\in\{0.5,0.75,0.9\}$, and
 continuous messages. Every cell pools three independent runs of 32 seeds. CHR is ahead of TCHR in every one of the 18
@@ -393,8 +393,7 @@ with the attention listener at $K=3$ and at $q=0.9$) and on success averaged ove
 still learning: with a learned speaker at $K=8$ it reaches 0.65 against 0.37 for TCHR and 0.40 without relabeling. With
 an unreliable speaker, heavy relabeling hurts TCHR (0.35 against 0.45 without relabeling at $q=0.5$), as
 \cref{prop:lockin} predicts, while CHR turns it into a gain (0.58), as \cref{prop:chr} predicts. With continuous messages
-CHR and TCHR both reach the ceiling (0.99) and CHR learns faster (0.87 against 0.86 averaged over
-training; 0.88 when only relabeled samples are canonicalised). With a perfect speaker the noiseless and the sampled message coincide, and CHR and TCHR give identical runs. With a
+CHR and TCHR both reach the ceiling (0.99) at about the same rate (0.87 against 0.86 averaged over training; 0.88 when only relabeled samples are canonicalised). With a perfect speaker the noiseless and the sampled message coincide, and CHR and TCHR give identical runs. With a
 fixed speaker the canonical word for a goal is the goal's own word, so in those settings CHR trains on what amounts to
 the goal label in the speaker's code and meets the speaker's noise only at test time; with a learned speaker the code is
 whatever the speaker has learned, and CHR's gains there (0.65 against 0.37 at $K=8$) come without any such label.
@@ -412,7 +411,7 @@ messages instead of querying the speaker matches TCHR (\cref{app:rules}).
 \begin{table}[t]
 \centering
 \caption{Canonical hindsight replay ($\rho=0.8$, sparse \SL{}): final success pooled over three independent runs of 32
-seeds, with success averaged over training in parentheses; standard errors 0.002--0.03. TCHR: sampled message for the relabeled goal; $\rho{=}0$: CHR's canonical messages without relabeling (denoising only). $^1$One run. Best in bold.}
+seeds, with success averaged over training in parentheses; standard errors 0.002--0.03. TCHR: sampled message for the relabeled goal; $\rho{=}0$: CHR's canonical messages without relabeling (denoising only). With a fixed speaker ($q$ rows) CHR's canonical word is the goal's own word, so CHR trains on the goal label in the speaker's code. $^1$One run. Best in bold.}
 \label{tab:fixes}
 \scriptsize
 \setlength{\tabcolsep}{1pt}
