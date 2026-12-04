@@ -87,7 +87,7 @@ DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2, max(K, 5)
 ACT_OUT = ACT + (5 if a.moa > 0 else 0)                # MOA head: outputs ACT..ACT+4
 CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
-        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "borrow": 14, "borrow_gate": 16, "canon": 20, "canon_rel": 21, "smodel": 24, "smodel_rel": 25}
+        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "borrow": 14, "borrow_gate": 16, "canon": 20, "canon_rel": 21, "smodel": 24, "smodel_rel": 25, "csr": 26, "csr_canon": 27}
 # canon = CHR (canonical hindsight replay); canon_rel = CHR on relabeled samples only; consistent = TCHR (sampled);
 # borrow_gate = TCHR-log. Codes are kept stable so stored results remain readable.
 NEVAL = 20
@@ -291,6 +291,15 @@ def make_train(code0, code1=None):
             # smodel: every confident sample gets the model's most likely word for its reward goal; smodel_rel: relabeled only
             m_sm = jnp.argmax(ema[goal], -1)
             msg = jnp.where(((code == 24) & sm_ok[goal]) | (rel & (code == 25)), m_sm, msg)
+            # csr: counterfactual state replay (teammates' variant): keep goal and message, swap the positions of the
+            # original goal's landmark and the landmark reached over the whole episode, so the trajectory reaches the goal;
+            # csr_canon: the same with every message replaced by the speaker's noiseless message for the goal (CHR's words)
+            swp = (jax.random.uniform(jax.random.fold_in(r4, 6), (B,)) < a.ratio) & avail & (ach != g0) & ((code == 26) | (code == 27))
+            perm = jnp.arange(pos.shape[2])[None, :].repeat(B, 0)
+            perm = jnp.where(swp[:, None] & (perm == 2 + g0[:, None]), 2 + ach[:, None],
+                             jnp.where(swp[:, None] & (perm == 2 + ach[:, None]), 2 + g0[:, None], perm))
+            pos_l = jnp.take_along_axis(pos, perm[:, None, :, None], axis=2)      # listener's copy only
+            msg = jnp.where(code == 27, m_mode, msg)
             moh = jax.nn.one_hot(msg, K)
             moh = jnp.where((rel & (code == 5))[:, None], 0.0, moh)   # mask: relabeled samples carry no message
             moh = jnp.where((rel & (code == 6))[:, None], -1.0, moh)  # mask with a null token distinct from "no message yet"
@@ -305,9 +314,9 @@ def make_train(code0, code1=None):
                 gm = jnp.argmax(net.apply(params, jax.vmap(speaker_obs)(jnp.arange(K)))[:, :K], -1)
                 pim = lambda m, k: (1 - eps) * (m == gm[k]) + eps / K
             wis = jnp.where(rel & (code == 8), jnp.clip(pim(m0, goal) / pim(m0, g0), 0.0, 10.0), 1.0)
-            o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where(t[:, None] > 0, moh, 0.0))
-            o1 = jax.vmap(listener_obs)(pos[ar, t + 1], vel[ar, t + 1], moh)
-            r = jax.vmap(reward)(pos[ar, t + 1], goal)
+            o0 = jax.vmap(listener_obs)(pos_l[ar, t], vel[ar, t], jnp.where(t[:, None] > 0, moh, 0.0))
+            o1 = jax.vmap(listener_obs)(pos_l[ar, t + 1], vel[ar, t + 1], moh)
+            r = jax.vmap(reward)(pos_l[ar, t + 1], goal)
             done = (t + 1 == T).astype(jnp.float32)
             y = r + (1 - done) * GAMMA * net.apply(tparams, o1)[:, :5].max(-1)
             # grounded speaker hindsight on the goal-blind listener: any landmark kk, logged message m0

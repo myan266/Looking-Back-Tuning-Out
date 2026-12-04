@@ -513,8 +513,8 @@ Agents learn to communicate by differentiating through the channel \citep{foerst
 turned experience replay off because concurrent learners make stored messages misleading, or by reinforcement learning
 on messages \citep{lowe2017maddpg,mordatch2018emergence,kottur2017natural,lazaridou2020survey}. Inductive biases help protocols form \citep{eccles2019biases}, influence should be measured by intervention
 \citep{lowe2019pitfalls,jaques2019social}, and models of other agents can shape a learner's representation
-\citep{jaques2019social}; such losses and rewards change the learner, not its replay, and can be combined with any
-replay rule.
+\citep{jaques2019social}; such losses and rewards change the learner, not its replay, and can be combined with any replay rule (with CHR, a
+model of other agents raises success from 0.65 to 0.89 at $K=8$, \cref{app:rules}).
 Self-play protocols are often partner-specific \citep{hu2020otherplay,cope2020strangers}, and
 \citet{chauhan2026emergence} find that learned senders fail where engineered ones with the same alphabet succeed;
 our perfect-speaker experiments isolate the listener's side of that gap. Off-belief learning \citep{hu2021obl} also replays a partner's policy under a substituted hidden state, sampled from a
@@ -745,6 +745,18 @@ $\rho\,(1-\hat\MI(Z;M)/\hat\MI(G;M))$, clipped to $[0,\rho]$, with $\hat\MI(G;M)
 decaying counts of (first reached landmark, stored message) pairs in the minibatches. Without the gate (borrowing at a fixed $\rho=0.8$, three runs of 32 seeds) borrowing is within 0.04 of TCHR everywhere;
 the gate adds 0.08 with a learned speaker at $K=8$ (0.434 against 0.357) and 0.05 with the speaker that is right with probability $q=0.75$ (0.569
 against 0.520), and makes no difference with a reliable one.
+
+\paragraph{Combining with a model of other agents.} Losses that change the listener rather than its replay can be added
+to any rule. We give the attention listener the model-of-other-agents head of \citet{jaques2019social}, a separate layer
+on the listener's features trained to predict the listener's logged move (weight 1; learned speaker, three runs of 32
+seeds). It raises CHR from 0.65 to 0.89 at $K=8$ and from 0.85 to 0.96 at $K=3$, and CHR-log from 0.61 to 0.85 and from
+0.88 to 0.97, in every run. Where replay pairs messages with the wrong goals it does not help: without relabeling it
+lowers success from 0.40 to 0.13 at $K=8$ and from 0.82 to 0.37 at $K=3$, the level of a listener that ignores messages,
+and standard relabeling stays at that level; TCHR gains at $K=8$ (0.37 to 0.79) but loses at $K=3$ (0.81 to 0.73).
+Predicting one's own moves strengthens whatever those moves depend on. The speaker's influence reward of
+\citeauthor{jaques2019social}, computed from this head, added nothing in an eight-seed screen, and in the
+multilayer-perceptron listener, where the head shares every layer with the speaker and the Q-values, it prevented
+learning.
 
 \paragraph{Out of scope.} Listeners that are given the goal label during training change the architecture and use
 information the listener never has at test time; they are not replay rules and we do not compare against them.
