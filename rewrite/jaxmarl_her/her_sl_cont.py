@@ -9,6 +9,9 @@ Speaker: deterministic message actor pi_s(goal) trained through a message critic
 outcome of the goal-blind listener after hearing m, for a random landmark k (valid hindsight for the speaker),
 plus a positive-signalling term that keeps the three goal messages apart.
 Relabeling (ratio): none / naive (keep logged message) / consistent (regenerate m' = pi_s(k') + exploration noise).
+post_all: all-message replay. The deployed speaker is deterministic, so the messages it sends are the K vectors
+mu_k = pi_s(k) and the posterior given mu_k is the set of goals that share it; every critic and actor update is taken
+for all K deployed messages with their posterior-weighted rewards (no relabeling, no hindsight goal).
 """
 import argparse, json, time
 import jax, jax.numpy as jnp
@@ -38,7 +41,7 @@ NU = int(a.timesteps // (NE * T))
 BUF_EP = int(1e5 // T)
 LEARN_START = 10000
 TAU, POL_NOISE, NOISE_CLIP, ACT_NOISE = 0.005, 0.1, 0.25, 0.1
-CODE = {"none": 0, "naive": 1, "consistent": 2, "canon_rel": 3, "canon": 4, "smodel": 5, "smodel_rel": 6, "smean": 7}
+CODE = {"none": 0, "naive": 1, "consistent": 2, "canon_rel": 3, "canon": 4, "smodel": 5, "smodel_rel": 6, "smean": 7, "post_all": 8}
 
 
 class MLP(nn.Module):
@@ -171,8 +174,23 @@ def make_train(code):
             q1 = jax.vmap(lambda pc_: critic.apply(pc_, jnp.concatenate([o1, a1], -1))[:, 0])(P["tc"]).min(0)
             y = r + (1 - done) * GAMMA * q1
 
+            if code == 8:
+                ks = jnp.arange(K)
+                mu = jax.nn.one_hot(ks, V) if a.oracle_msg else s_actor.apply(P["sa"], jax.vmap(colour)(ks))   # [K,V]
+                same = (jnp.abs(mu[:, None] - mu[None]).max(-1) == 0).astype(jnp.float32)    # goals sharing a message
+                post = same / same.sum(-1, keepdims=True)                                     # p(k' | mu_k)  [K,K]
+                live = (t > 0)[:, None].astype(jnp.float32)
+                o0 = jax.vmap(lambda m: jax.vmap(lobs)(pos[ar, t], vel[ar, t], m[None] * live))(mu)          # [K,B,11]
+                o1 = jax.vmap(lambda m: jax.vmap(lobs)(pos[ar, t + 1], vel[ar, t + 1], jnp.broadcast_to(m, (B, V))))(mu)
+                r_all = jax.vmap(lambda k: jax.vmap(reward, in_axes=(0, None))(pos[ar, t + 1], k))(ks)     # [K',B]
+                a1 = actor.apply(P["ta"], o1)
+                a1 = jnp.clip(a1 + jnp.clip(POL_NOISE * jax.random.normal(r6, a1.shape), -NOISE_CLIP, NOISE_CLIP), 0, 1)
+                q1 = jax.vmap(lambda pc_: critic.apply(pc_, jnp.concatenate([o1, a1], -1))[..., 0])(P["tc"]).min(0)
+                y = post @ r_all + (1 - done) * GAMMA * q1                                    # [K,B]
+                act = jnp.broadcast_to(act, (K, B, 5))
+
             def c_loss(pc):
-                q = jax.vmap(lambda pc_: critic.apply(pc_, jnp.concatenate([o0, act], -1))[:, 0])(pc)
+                q = jax.vmap(lambda pc_: critic.apply(pc_, jnp.concatenate([o0, act], -1))[..., 0])(pc)
                 return jnp.mean((q - y[None]) ** 2)
 
             gc = jax.grad(c_loss)(P["c"])

@@ -28,6 +28,8 @@ p.add_argument("--layers", type=int, default=4)
 p.add_argument("--hidden", type=int, default=64)
 p.add_argument("--methods", default="none,naive,consistent")
 p.add_argument("--out", default="results/door.json")
+p.add_argument("--post_chan", default="deploy", choices=["deploy", "train"],
+               help="post: posterior and door policy as deployed (greedy) or as in training (eps-greedy)")
 p.add_argument("--seed", type=int, default=0)
 a = p.parse_args()
 
@@ -38,7 +40,14 @@ NU = int(a.timesteps // (NE * T))
 BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 OBS, NOUT = 11 + 2, 5 + V + ND
-CODE = {"none": 0, "naive": 1, "consistent": 2, "canon": 3}   # canon: noiseless message for the reward goal, every sample
+CODE = {"none": 0, "naive": 1, "consistent": 2, "canon": 3, "post": 4, "post_is": 5, "post_all": 6}
+# canon: noiseless message for the reward goal, every sample. post / post_is: posterior-reward replay with a physical
+# teammate. Relabeled samples carry a message sampled for the hindsight goal; the listener's reward is the expectation,
+# under the posterior over goals given the replayed message p(k|m) ~ pi_s(m|k), of the reward the team would get if the
+# speaker had held its door for goal k: post takes the exact expectation over the door action (it enters only the reward),
+# post_is reweights the logged door by pi_door(d|s,k) / pi_door(d|s,g) per goal (general one-step likelihood ratio,
+# self-normalised: target averaged over goals with these weights, sample weighted by their sum). post_all: all-message
+# replay: every transition updates the listener under every word with post's target (no ratio, goal or proposal).
 
 
 class QNetwork(nn.Module):
@@ -154,10 +163,10 @@ def make_train(code):
             ach = jnp.argmax(later[ar, jnp.argmax(anyk, 1)], -1)
             rel = (jax.random.uniform(r4, (B,)) < a.ratio) & anyk.any(1) & (code > 0)
             goal = jnp.where(rel, ach, g0)
-            msg = jnp.where(rel & (code == 2), speak(params, goal, r5, eps), msg0)
+            msg = jnp.where(rel & ((code == 2) | (((code == 4) | (code == 5)) & (t > 0))), speak(params, goal, r5, eps), msg0)
             msg = jnp.where(code == 3, speak(params, goal, r5, 0.0), msg)
             moh = jax.nn.one_hot(msg, V)
-            regen = (rel & (code == 2)) | (code == 3)
+            regen = (rel & ((code == 2) | (((code == 4) | (code == 5)) & (t > 0)))) | (code == 3)
             c_t = jnp.where(regen[:, None], jnp.where(t[:, None] > 0, moh, 0.0), comm[ar, t])
             c_t1 = jnp.where(regen[:, None], moh, comm[ar, t + 1])
             o0 = jax.vmap(obs_from)(pos[ar, t], vel[ar, t], c_t, goal)
@@ -167,7 +176,44 @@ def make_train(code):
                 r = r - jnp.sum((pos[ar, t + 1, 1] - pos[ar, t + 1, 2 + goal]) ** 2, -1)
             done = (t + 1 == T).astype(jnp.float32)
             qn = net.apply(tparams, o1)
-            y_l = r + (1 - done) * GAMMA * qn[:, 1, :5].max(-1)
+            # posterior-reward replay for the listener (codes 4, 5)
+            gm = jnp.argmax(net.apply(params, jax.vmap(msg_obs)(jnp.arange(K)))[:, 5:5 + V], -1)
+            ed = 0.0 if a.post_chan == "deploy" else eps                           # deployed speaker is greedy
+            pm = (1 - ed) * jax.nn.one_hot(gm, V) + ed / V + 1e-6                  # pi_s(m | k), goals x words
+            post = pm[:, msg].T
+            post = post / post.sum(-1, keepdims=True)                              # [B,K] p(k | replayed message)
+            post = jnp.where(t[:, None] > 0, post, 1.0 / K)                         # before receipt: the goal prior
+            so_all = jax.vmap(lambda k: jax.vmap(obs_from)(pos[ar, t], vel[ar, t], c_t, jnp.full((B,), k))[:, 0])(jnp.arange(K))
+            dq = net.apply(params, so_all)[..., 8:]                                # [K,B,ND] speaker's door values per goal
+            pdb = ((1 - eps) * jax.nn.one_hot(jnp.argmax(dq, -1), ND) + eps / ND).swapaxes(0, 1)   # behaviour door policy
+            pd = ((1 - ed) * jax.nn.one_hot(jnp.argmax(dq, -1), ND) + ed / ND).swapaxes(0, 1)     # deployed, [B,K,ND]
+            onl1 = jax.vmap(on_landmarks)(pos[ar, t + 1]).astype(jnp.float32)       # [B,K] listener on k after step t
+            hold_k = jnp.take_along_axis(pd, (jnp.arange(K) + 1)[None, :, None], -1)[..., 0]   # pi_door(hold k | s, k)
+            r_exact = jnp.sum(post * onl1 * hold_k, -1)
+            wk = pd[ar, :, door] / pdb[ar, g0, door][:, None]                      # [B,K] deployed pi(d|s,k) / behaviour pi(d|s,g)
+            rk = onl1 * (jax.nn.one_hot(door - 1, K))                               # reward for goal k with the logged door
+            W = jnp.sum(post * wk, -1)                                              # self-normalised weight
+            r_is = jnp.sum(post * wk * rk, -1) / jnp.maximum(W, 1e-8)
+            if a.reward == "dense":
+                dk = -jnp.sum((pos[ar, t + 1, 1][:, None] - pos[ar, t + 1, 2:]) ** 2, -1)
+                r_exact, r_is = r_exact + jnp.sum(post * dk, -1), r_is + jnp.sum(post * wk * dk, -1) / jnp.maximum(W, 1e-8)
+            r_l = jnp.where(code == 4, r_exact, jnp.where(code == 5, r_is, r))
+            lw = jnp.where(code == 5, W, 1.0)                                       # weighted regression (post_is)
+            y_l = r_l + (1 - done) * GAMMA * qn[:, 1, :5].max(-1)
+            if code == 6:   # all-message replay with the exact expectation over the speaker's deployed door action
+                PJ = pm / K                                                         # joint p(k, m), goals x words
+                pmarg = PJ.sum(0) / PJ.sum()
+                postm = (PJ / PJ.sum(0, keepdims=True)).T                           # words x goals: p(k | m)
+                eyeV = jnp.eye(V)
+                lo = lambda P_, V_, cm: jax.vmap(obs_from)(P_, V_, cm, g0)[:, 1]
+                o0_all = jax.vmap(lambda w: lo(pos[ar, t], vel[ar, t], jnp.where(t[:, None] > 0, jnp.broadcast_to(w, (B, V)), 0.0)))(eyeV)
+                o1_all = jax.vmap(lambda w: lo(pos[ar, t + 1], vel[ar, t + 1], jnp.broadcast_to(w, (B, V))))(eyeV)
+                v1_all = net.apply(tparams, o1_all)[..., :5].max(-1)                # V x B
+                rk_exp = onl1 * hold_k                                              # B x K: expected reward for goal k
+                y_all = postm @ rk_exp.T + (1 - done)[None] * GAMMA * v1_all
+                y0 = rk_exp.mean(-1) + (1 - done) * GAMMA * (pmarg[:, None] * v1_all).sum(0)
+                y_all = jnp.where((t == 0)[None], y0[None], y_all)
+                w_all = jnp.where((t == 0)[None], 1.0 / V, pmarg[:, None])
             y_d = r + (1 - done) * GAMMA * qn[:, 0, 8:].max(-1)
             # grounded message learning on the goal-blind listener (any key, logged message)
             kk = jax.random.randint(r6, (B,), 0, K)
@@ -182,7 +228,11 @@ def make_train(code):
                 pi = jax.nn.softmax(net.apply(pp, jax.vmap(msg_obs)(jnp.arange(K)))[:, 5:5 + V] / 0.1, -1)
                 H = lambda x: -jnp.sum(x * jnp.log(x + 1e-8), -1)
                 ps = -(H(pi.mean(0)) - H(pi).mean())
-                return (jnp.mean((ql - y_l) ** 2) + jnp.mean((qd - y_d) ** 2) + jnp.mean((qs - ys) ** 2)
+                tdl = jnp.sum(lw * (ql - y_l) ** 2) / jnp.maximum(lw.sum(), 1e-6)
+                if code == 6:
+                    qa = jnp.take_along_axis(net.apply(pp, o0_all)[..., :5], jnp.broadcast_to(mv[None, :, None], (V, B, 1)), -1)[..., 0]
+                    tdl = jnp.sum(w_all * (qa - y_all) ** 2) / B
+                return (tdl + jnp.mean((qd - y_d) ** 2) + jnp.mean((qs - ys) ** 2)
                         + a.ps * ps)
 
             learn = (it + 1) * NE * T > LEARN_START

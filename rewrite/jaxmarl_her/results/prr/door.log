@@ -1,0 +1,6 @@
+none        success(joint act) 0.236 ± 0.045 | joint steps 2.91 | listener reached goal 0.244 | msg-use 0.114 ± 0.029 | train joint-act any/true 0.111/0.083 | AUC 0.078 (45s)
+consistent  success(joint act) 0.280 ± 0.053 | joint steps 3.51 | listener reached goal 0.282 | msg-use 0.143 ± 0.036 | train joint-act any/true 0.138/0.104 | AUC 0.093 (70s)
+canon       success(joint act) 0.320 ± 0.038 | joint steps 4.11 | listener reached goal 0.322 | msg-use 0.164 ± 0.026 | train joint-act any/true 0.156/0.119 | AUC 0.108 (89s)
+post        success(joint act) 0.357 ± 0.030 | joint steps 4.35 | listener reached goal 0.361 | msg-use 0.196 ± 0.021 | train joint-act any/true 0.165/0.133 | AUC 0.126 (110s)
+post_is     success(joint act) 0.041 ± 0.005 | joint steps 0.13 | listener reached goal 0.044 | msg-use -0.003 ± 0.002 | train joint-act any/true 0.063/0.036 | AUC 0.032 (130s)
+DOOR_DONE

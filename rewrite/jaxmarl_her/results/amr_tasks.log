@@ -1,0 +1,13 @@
+### ref s0
+post_all    return  -42.20 ± 2.27 | success(both) 0.271 ± 0.029 | msg-use: return gap  10.09 ± 0.72, success gap 0.239 | distinct 3.00 | AUC -63.14 (50s)
+### ref s1
+post_all    return  -45.23 ± 2.01 | success(both) 0.216 ± 0.029 | msg-use: return gap   8.31 ± 0.74, success gap 0.187 | distinct 3.00 | AUC -64.68 (43s)
+### ref s2
+post_all    return  -44.83 ± 1.94 | success(both) 0.205 ± 0.023 | msg-use: return gap   8.26 ± 0.61, success gap 0.180 | distinct 3.00 | AUC -64.33 (42s)
+### cont s0
+post_all    return  -12.21 ± 0.08 | success 0.996 ± 0.001 | msg-use: return gap  33.59 ± 0.29, success gap 0.661 | msg spread 1.39 | AUC -19.02 (112s)
+### cont s1
+post_all    return  -12.41 ± 0.11 | success 0.982 ± 0.010 | msg-use: return gap  33.64 ± 0.34, success gap 0.642 | msg spread 1.40 | AUC -18.35 (98s)
+### cont s2
+post_all    return  -12.43 ± 0.19 | success 0.980 ± 0.009 | msg-use: return gap  32.98 ± 0.33, success gap 0.647 | msg spread 1.39 | AUC -19.59 (98s)
+AMR_TASKS_DONE

@@ -54,6 +54,9 @@ p.add_argument("--reset_at", type=float, default=-1.0,
                help="diagnostic: at this fraction of training re-initialise the listener network (--reset_what net; the "
                     "optimizer state and its learning-rate schedule are kept) and/or restart the replay buffer (buffer)")
 p.add_argument("--reset_what", default="net", choices=["net", "buffer", "both"])
+p.add_argument("--post_chan", default="deploy", choices=["deploy", "train"],
+               help="post: channel whose posterior weights the reward: the speaker as deployed at evaluation (greedy for a learned "
+                    "speaker, the noisy channel for a fixed one) or its training policy including exploration")
 p.add_argument("--csr_ratio", type=float, default=0.5, help="chr_csr: swap probability for samples kept under their original goal")
 p.add_argument("--fixed_eps", type=int, default=0,
                help="1: the fixed channel also explores like the learned speaker: a uniform word w.p. eps (the schedule)")
@@ -93,11 +96,13 @@ p.add_argument("--gate_reach", type=float, default=0.5,
                     "some landmark is below this; above it every episode trains the speaker (no-arrival episodes count as failures)")
 p.add_argument("--spk_mask_until", type=float, default=1.0,
                help="apply --spk_mask only for this fraction of training; afterwards the speaker trains on every episode")
-p.add_argument("--spk_relabel", default="all", choices=["all", "own", "consistent", "match"],
+p.add_argument("--spk_relabel", default="all", choices=["all", "own", "consistent", "match", "hindsight"],
                 help="speaker hindsight: all = any goal kk with the logged word (standard HER on the speaker); own = only the "
                      "goal the word was sent for; consistent = goal kk only if the speaker's current word for kk is the logged word; match = the listener's rule applied to the "
                      "speaker: none -> own; standard -> all; TCHR -> relabeled goal weighted by pi_s(logged word | kk); "
-                     "CHR -> relabeled goal kept iff the logged word is the speaker's canonical word for kk")
+                     "CHR -> relabeled goal kept iff the logged word is the speaker's canonical word for kk; hindsight = the "
+                     "listener's own replay rule (same sample, same reward goal: on-target w.p. ratio, else the original goal). "
+                     "The speaker sees the goal, so its posterior is a point mass and the rule is plain HER on its word")
 p.add_argument("--spk_select", default="greedy", choices=["greedy", "slow", "hyst"],
                help="how the speaker turns values into its code (M18, code churn): greedy = argmax of current values; "
                     "slow = argmax of a slow Polyak copy of its network (--slow_tau); hyst = keep each goal's current word "
@@ -160,9 +165,11 @@ DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2, max(K, 5)
 ACT_OUT = ACT + (5 if a.moa > 0 else 0)                # MOA head: outputs ACT..ACT+4
 CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
-        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "borrow": 14, "borrow_gate": 16, "canon": 20, "canon_rel": 21, "smodel": 24, "smodel_rel": 25, "csr": 26, "csr_canon": 27, "chr_csr": 28, "tchr_csr": 29, "chr_bal": 30, "chr_sens": 31}
+        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "borrow": 14, "borrow_gate": 16, "canon": 20, "canon_rel": 21, "smodel": 24, "smodel_rel": 25, "csr": 26, "csr_canon": 27, "chr_csr": 28, "tchr_csr": 29, "chr_bal": 30, "chr_sens": 31, "post": 32, "post_log": 33, "post_all": 34, "post_all_log": 35}
 # canon = CHR (canonical hindsight replay); canon_rel = CHR on relabeled samples only; consistent = TCHR (sampled);
-# borrow_gate = TCHR-log. Codes are kept stable so stored results remain readable.
+# borrow_gate = TCHR-log; post = posterior-reward replay (PRR), post_log = PRR with the speaker estimated from logged
+# (goal, message) counts; post_all(_log) = all-message replay: every transition updates the listener's value under every
+# message with the PRR target (no relabeling ratio, no hindsight goal, no message proposal). Codes are kept stable so stored results remain readable.
 NEVAL = a.neval
 
 
@@ -473,7 +480,7 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 14) | (code == 20) | (code == 21) | (code == 24) | (code == 25) | (code == 28) | (code == 29))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 14) | (code == 20) | (code == 21) | (code == 24) | (code == 25) | (code == 28) | (code == 29) | (code == 32) | (code == 33))
             # borrow_gate (TCHR-log): borrowed messages with ratio rho * (1 - I(Z;M) / I(G;M)) from decayed counts: relabel
             # heavily while the listener ignores words, back off to original data once it listens
             gate = jnp.clip(mutual_info(dZM) / jnp.maximum(mutual_info(chan), 1e-3), 0.0, 1.0)
@@ -532,6 +539,25 @@ def make_train(code0, code1=None):
                              jnp.where(swp[:, None] & (perm == 2 + ach[:, None]), 2 + g0[:, None], perm))
             pos_l = jnp.take_along_axis(pos, perm[:, None, :, None], axis=2)      # listener's copy only
             msg = jnp.where(code == 27, m_mode, msg)
+            # post (PRR): a relabeled sample carries a message sampled for its hindsight goal, and every sample's reward is
+            # the expected reward under the posterior over goals given its message, p(k | m) ~ p(k) pi_s(m | k), with the
+            # speaker's training policy pi_s (no top-1 word: synonyms and words shared by several goals keep their weight).
+            # post_log: the same with pi_s estimated from logged (goal, message) counts (no speaker access).
+            if a.fixed_speaker >= 0:
+                qf = a.fixed_speaker * (1.0 - eps) if (a.fixed_eps and a.post_chan == "train") else a.fixed_speaker
+                PS = qf * FPt() + (1.0 - qf) / K
+            elif a.post_chan == "deploy":   # evaluation sends the greedy code (no exploration, no UCB bonus)
+                PS = jax.nn.one_hot(spk_code(params), K)
+            elif a.spk_policy == "softmax":
+                PS = jax.nn.softmax(qtable(params) / a.spk_temp, -1)
+            else:
+                xd = jnp.full((K, K), 1.0 / K) if ex is None else jax.nn.one_hot(ex, K)
+                PS = (1.0 - eps) * jax.nn.one_hot(spk_code(params, chan), K) + eps * xd
+            PJ = jnp.where(code == 33, ema + 1e-3, PS / K + 1e-6)   # joint p(k, m) up to a constant (uniform goal prior);
+            # words the deployed speaker never sends fall back to the prior
+            m_post = jnp.where(code == 33, jax.random.categorical(jax.random.fold_in(r5, 3), jnp.log(ema[goal] + 1e-3)), m_goal)
+            # before the word arrives (t = 0) the genuine logged message is kept, so the bootstrap uses the real message law
+            msg = jnp.where(rel & (t > 0) & ((code == 32) | (code == 33)), m_post, msg)
             moh = jax.nn.one_hot(msg, K)
             moh = jnp.where((rel & (code == 5))[:, None], 0.0, moh)   # mask: relabeled samples carry no message
             moh = jnp.where((rel & (code == 6))[:, None], -1.0, moh)  # mask with a null token distinct from "no message yet"
@@ -549,12 +575,35 @@ def make_train(code0, code1=None):
             o0 = jax.vmap(listener_obs)(pos_l[ar, t], vel[ar, t], jnp.where(t[:, None] > 0, moh, 0.0))
             o1 = jax.vmap(listener_obs)(pos_l[ar, t + 1], vel[ar, t + 1], moh)
             r = jax.vmap(reward)(pos_l[ar, t + 1], goal)
+            post = PJ[:, msg].T
+            post = post / post.sum(-1, keepdims=True)                 # B x K posterior over goals given the replayed message
+            post = jnp.where(t[:, None] > 0, post, 1.0 / K)            # before receipt: the goal prior
+            r_all = jax.vmap(lambda P_: jax.vmap(lambda k: reward(P_, k))(jnp.arange(K)))(pos_l[ar, t + 1])
+            r = jnp.where((code == 32) | (code == 33), (post * r_all).sum(-1), r)
             done = (t + 1 == T).astype(jnp.float32)
             y = r + (1 - done) * GAMMA * net.apply(tparams, o1)[:, :5].max(-1)
+            ALL = code0 in (34, 35) or code1 in (34, 35)
+            if ALL:   # all-message replay: the Bellman operator of the deployed channel, for every message at once
+                PJa = jnp.where(code == 35, ema + 1e-3, PS / K + 1e-6)          # joint p(k, m), goals x words
+                pm_all = PJa.sum(0) / PJa.sum()                                # p(m): how often each word is heard
+                post_all = (PJa / PJa.sum(0, keepdims=True)).T                 # words x goals: p(k | m)
+                eyeK = jnp.eye(K)
+                o0_all = jax.vmap(lambda mo: jax.vmap(listener_obs)(pos_l[ar, t], vel[ar, t],
+                                  jnp.where(t[:, None] > 0, jnp.broadcast_to(mo, (B, K)), 0.0)))(eyeK)   # K x B x obs
+                o1_all = jax.vmap(lambda mo: jax.vmap(listener_obs)(pos_l[ar, t + 1], vel[ar, t + 1],
+                                  jnp.broadcast_to(mo, (B, K))))(eyeK)
+                v1_all = net.apply(tparams, o1_all)[..., :5].max(-1)                       # K x B
+                y_all = post_all @ r_all.T + (1 - done)[None] * GAMMA * v1_all            # sum_k p(k|m) r_k + bootstrap
+                # before the word is heard: prior reward and the expected bootstrap over the word about to arrive
+                y0 = r_all.mean(-1) + (1 - done) * GAMMA * (pm_all[:, None] * v1_all).sum(0)
+                y_all = jnp.where((t == 0)[None], y0[None], y_all)
+                w_all = jnp.where((t == 0)[None], 1.0 / K, pm_all[:, None])               # weight of each message copy
             # grounded speaker hindsight on the goal-blind listener: any landmark kk, logged message m0
             kk = jax.random.randint(r7, (B,), 0, K)
             if a.spk_relabel == "own":
                 kk = g0
+            if a.spk_relabel == "hindsight":
+                kk = goal
             if a.spk_relabel == "consistent":   # keep a relabeled goal only where the logged word is the speaker's word for it
                 sw = ((kk == g0) | (spk_code(params)[kk] == m0)).astype(jnp.float32)
             else:
@@ -592,6 +641,9 @@ def make_train(code0, code1=None):
                 H = lambda x: -jnp.sum(x * jnp.log(x + 1e-8), -1)
                 ps = -(H(pi.mean(0)) - H(pi).mean())
                 td = jnp.where(code == 8, jnp.sum(wis * (ql - y) ** 2) / jnp.maximum(wis.sum(), 1e-6), jnp.mean((ql - y) ** 2))
+                if ALL:
+                    qa = jnp.take_along_axis(net.apply(pp, o0_all)[..., :5], jnp.broadcast_to(mv[None, :, None], (K, B, 1)), -1)[..., 0]
+                    td = jnp.where((code == 34) | (code == 35), jnp.sum(w_all * (qa - y_all) ** 2) / B, td)
                 loss = td + jnp.sum(sw * (qs - ys) ** 2) / jnp.maximum(sw.sum(), 1.0) + a.ps * ps
                 if a.moa > 0:   # MOA: predict the listener's logged move from its observation
                     lg = net.apply(pp, o0)[:, ACT:ACT + 5]

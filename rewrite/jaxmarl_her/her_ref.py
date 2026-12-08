@@ -12,6 +12,8 @@ Relabeling (each agent's goal independently, prob ratio):
   naive       relabel goals (and therefore the goal colours that appear in the partner's observation),
               keep the logged messages
   consistent  relabel goals and regenerate BOTH agents' messages under the relabeled goals
+  post_all    all-message replay: every movement update is taken for every pair of goals and every pair of messages,
+              weighted by their probability under the deployed (greedy) speakers; no relabeling, no hindsight goal
 """
 import argparse, json, time
 import jax, jax.numpy as jnp
@@ -44,7 +46,7 @@ BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 OBS, NOUT, NA, V = 21 + 2, 15, 2, 10
 LR_LOCAL = env.local_ratio
-CODE = {"none": 0, "naive": 1, "consistent": 2, "canon": 3}   # canon: noiseless messages for the reward goals, every sample
+CODE = {"none": 0, "naive": 1, "consistent": 2, "canon": 3, "post_all": 4}   # canon: noiseless messages for the reward goals, every sample
 
 
 class QNetwork(nn.Module):
@@ -73,6 +75,11 @@ def obs_from(pos, vel, comm, goals):
         o = 1 - i
         return jnp.concatenate([vel[i], (pos[2:] - pos[i]).ravel(), colour(goals[o]), comm[o], IDS[i]])
     return jnp.stack([one(0), one(1)])
+
+
+def obs_i(pos, vel, i, gp, cp):
+    """Agent i's observation with partner goal gp and partner message (one-hot or zero) cp."""
+    return jnp.concatenate([vel[i], (pos[2:] - pos[i]).ravel(), colour(gp), cp, IDS[i]])
 
 
 def speaker_obs(partner_goal, i):
@@ -196,6 +203,36 @@ def make_train(code):
             ys = -dk.mean(1) if a.reward == "dense" else (dk < a.radius).any(1).astype(jnp.float32)
             sok = jnp.stack([jax.vmap(speaker_obs, in_axes=(0, None))(kk[:, i], i) for i in range(2)], 1)
 
+            if code == 4:
+                # all-message replay. Agent 0 sees (g1, m1), agent 1 sees (g0, m0); m_i is agent i's deployed message
+                # about its partner's goal. Joint weight of (g0, g1, m0, m1) under the deployed channel.
+                so3 = jnp.stack([jax.vmap(speaker_obs, in_axes=(0, None))(jnp.arange(3), i) for i in range(2)])
+                ms = jnp.argmax(net.apply(params, so3)[..., 5:], -1)                                  # [2,3]
+                if a.oracle_msg:
+                    ms = jnp.tile(jnp.arange(3), (2, 1))
+                J = jax.nn.one_hot(ms, V) / 3 + 1e-6
+                J = J / J.sum((1, 2), keepdims=True)                                                   # J[i, g, m]
+                W = J[1][:, None, None, :] * J[0][None, :, :, None]   # [g0, g1, m0, m1]: J1[g0, m1] J0[g1, m0]
+                eyeV, ks = jnp.eye(V), jnp.arange(3)
+                live = (t > 0)[:, None].astype(jnp.float32)
+
+                def tbl(P_, V_, i, cmask):   # [3 (partner goal), V (partner message), B, OBS]
+                    return jax.vmap(lambda g: jax.vmap(lambda m: jax.vmap(
+                        lambda p_, v_, c_: obs_i(p_, v_, i, g, m * c_))(P_, V_, cmask))(eyeV))(ks)
+                ot = [tbl(pos[ar, t], vel[ar, t], i, live) for i in range(2)]
+                on = [tbl(pos[ar, t + 1], vel[ar, t + 1], i, jnp.ones((B, 1))) for i in range(2)]
+                Vn = [net.apply(tparams, on[i])[..., :5].max(-1) for i in range(2)]                    # [3,V,B]
+                GG = jnp.stack(jnp.meshgrid(ks, ks, indexing="ij"), -1).reshape(9, 2)                  # (g0, g1)
+                RA = jax.vmap(lambda P_: jax.vmap(lambda gg: rewards(P_, gg))(GG))(pos[ar, t + 1])     # [B,9,2]
+                RA = RA.reshape(B, 3, 3, 2).transpose(1, 2, 0, 3)                                      # [g0,g1,B,2]
+                nd = (1 - done[:, 0])
+                # broadcast to [g0, g1, m0, m1, B]
+                V0 = Vn[0][None, :, None, :, :]
+                V1 = Vn[1][:, None, :, None, :]
+                Y0 = RA[:, :, None, None, :, 0] + nd * GAMMA * V0
+                Y1 = RA[:, :, None, None, :, 1] + nd * GAMMA * V1
+                Wb = W[..., None]
+
             def loss_fn(pp):
                 q = net.apply(pp, o0)[..., :5]
                 qa = jnp.take_along_axis(q, mv[..., None], -1)[..., 0]
@@ -209,6 +246,16 @@ def make_train(code):
                     move_loss = jnp.mean((qa.sum(-1) - yv) ** 2)
                 else:
                     move_loss = jnp.mean(jnp.sum((qa - y) ** 2, -1))
+                if code == 4:
+                    qt = [jnp.take_along_axis(net.apply(pp, ot[i])[..., :5],
+                                              jnp.broadcast_to(mv[None, None, :, i, None], (3, V, B, 1)), -1)[..., 0]
+                          for i in range(2)]                                                         # [3,V,B]
+                    Q0 = qt[0][None, :, None, :, :]
+                    Q1 = qt[1][:, None, :, None, :]
+                    if a.mixer == "vdn":
+                        move_loss = jnp.sum(Wb * (Q0 + Q1 - Y0 - Y1) ** 2) / B
+                    else:
+                        move_loss = jnp.sum(Wb * ((Q0 - Y0) ** 2 + (Q1 - Y1) ** 2)) / B
                 return move_loss + jnp.mean(jnp.sum((qs - ys) ** 2, -1)) + a.ps * ps
 
             learn = (it + 1) * NE * T > LEARN_START
