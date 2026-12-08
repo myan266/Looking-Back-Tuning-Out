@@ -1,0 +1,14 @@
+### ps 0 spk_mask none
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+tchr   correct   4.29 ± 0.07 | wrong  4.23 | msg-use  -0.00 | cf follow  4.24 stay  4.29 | I(G;M) 0.01 I(K;M) 0.00 bits | spk goal TV 0.095 cook word TV 0.009 | H(K) 0.46 | per-seed correct [4.139999866485596, 4.440000057220459, 4.269999980926514] (256s)
+chr    correct   3.13 ± 0.43 | wrong  2.14 | msg-use   0.86 | cf follow  2.51 stay  2.26 | I(G;M) 0.12 I(K;M) 0.20 bits | spk goal TV 0.352 cook word TV 0.418 | H(K) 0.48 | per-seed correct [2.9000000953674316, 2.359999895095825, 4.119999885559082] (464s)
+### ps 0 spk_mask reached
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask reached
+tchr   correct   4.18 ± 0.04 | wrong  4.14 | msg-use  -0.01 | cf follow  4.13 stay  4.18 | I(G;M) 0.01 I(K;M) 0.00 bits | spk goal TV 0.090 cook word TV 0.009 | H(K) 0.46 | per-seed correct [4.25, 4.199999809265137, 4.070000171661377] (251s)
+chr    correct   2.87 ± 0.09 | wrong  2.32 | msg-use   0.32 | cf follow  2.41 stay  2.55 | I(G;M) 0.12 I(K;M) 0.20 bits | spk goal TV 0.326 cook word TV 0.387 | H(K) 0.47 | per-seed correct [2.640000104904175, 3.0, 2.950000047683716] (457s)
+### ps 0.1 spk_mask none
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.1, separate networks, spk_mask none
+ad     correct   4.14 ± 0.05 | wrong  4.12 | msg-use   0.02 | cf follow  4.12 stay  4.12 | I(G;M) 0.36 I(K;M) 0.04 bits | spk goal TV 0.377 cook word TV 0.016 | H(K) 0.46 | per-seed correct [4.110000133514404, 4.050000190734863, 4.25] (225s)
+tchr   correct   4.23 ± 0.07 | wrong  4.13 | msg-use   0.00 | cf follow  4.15 stay  4.23 | I(G;M) 0.32 I(K;M) 0.16 bits | spk goal TV 0.056 cook word TV 0.027 | H(K) 0.46 | per-seed correct [4.349999904632568, 4.059999942779541, 4.289999961853027] (435s)
+chr    correct   4.33 ± 0.08 | wrong  4.08 | msg-use   0.02 | cf follow  4.08 stay  4.30 | I(G;M) 0.24 I(K;M) 0.20 bits | spk goal TV 0.134 cook word TV 0.036 | H(K) 0.47 | per-seed correct [4.130000114440918, 4.460000038146973, 4.400000095367432] (640s)
+DONE

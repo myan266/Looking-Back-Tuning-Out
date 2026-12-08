@@ -1,0 +1,17 @@
+### fixed q=1 cover 0.5 rho 0.3 mask 1, 8 seeds
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+W1206 04:48:23.873914 2878590 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.35GiB (25070597898 bytes) by rematerialization; only reduced to 54.99GiB (59044561056 bytes), down from 54.99GiB (59044561056 bytes) originally
+W1206 04:48:24.247913 2878590 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 54.39GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+W1206 04:48:26.766187 2878592 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.20GiB (24914879857 bytes) by rematerialization; only reduced to 61.79GiB (66347704480 bytes), down from 61.79GiB (66347704480 bytes) originally
+W1206 04:48:27.304160 2878582 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 61.20GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+none   correct   3.93 ± 0.07 | wrong  2.91 | msg-use   0.17 | cf follow  2.86 stay  3.75 | I(G;M) 0.49 I(K;M) 0.49 bits | spk goal TV 0.318 cook word TV 0.067 | H(K) 0.99 | per-seed correct [3.809999942779541, 3.9000000953674316, 3.9100000858306885, 4.170000076293945, 3.9700000286102295, 4.150000095367432, 3.549999952316284, 3.940000057220459] (289s)
+chr    correct   3.83 ± 0.06 | wrong  3.52 | msg-use   0.07 | cf follow  3.60 stay  3.76 | I(G;M) 0.49 I(K;M) 0.46 bits | spk goal TV 0.396 cook word TV 0.066 | H(K) 0.93 | per-seed correct [3.930000066757202, 3.9800000190734863, 3.880000114440918, 4.039999961853027, 3.7699999809265137, 3.9100000858306885, 3.4700000286102295, 3.6700000762939453] (536s)
+### learned speaker ps 0.1 rho 0.3
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.1, separate networks, spk_mask none
+tchr   correct   4.00 ± 0.01 | wrong  3.75 | msg-use  -0.01 | cf follow  3.74 stay  4.01 | I(G;M) 0.42 I(K;M) 0.39 bits | spk goal TV 0.255 cook word TV 0.036 | H(K) 0.93 | per-seed correct [3.990000009536743, 3.990000009536743, 4.03000020980835] (259s)
+chr    correct   3.97 ± 0.03 | wrong  3.70 | msg-use   0.02 | cf follow  3.71 stay  3.96 | I(G;M) 0.36 I(K;M) 0.40 bits | spk goal TV 0.144 cook word TV 0.048 | H(K) 0.93 | per-seed correct [3.9200000762939453, 4.059999942779541, 3.940000057220459] (464s)
+DONE

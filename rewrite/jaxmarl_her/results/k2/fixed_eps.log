@@ -1,0 +1,4 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 consistent   return  -30.47 ± 2.15 | success 0.777 ± 0.038 | msg-use 0.305 / 12.67 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 0.73 I(Z;M) 0.48 I(K;M|Z) 0.15 bits | AUC 0.436 | counterfactual follow 0.778 stay 0.166 | mid-swap follow 0.566 stay 0.212 | cross-play - | goal-independent share: Q_s nan response nan (33s)
+K=2 canon        return  -23.91 ± 2.91 | success 0.900 ± 0.023 | msg-use 0.448 / 20.41 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 1.00 I(Z;M) 0.80 I(K;M|Z) 0.10 bits | AUC 0.481 | counterfactual follow 0.901 stay 0.008 | mid-swap follow 0.611 stay 0.013 | cross-play - | goal-independent share: Q_s nan response nan (56s)

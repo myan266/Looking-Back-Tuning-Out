@@ -1,0 +1,37 @@
+### sm0.02_k3 --k 3 --spk_policy softmax --spk_temp 0.02 --methods tchr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 tchr_csr     return  -71.51 ± 5.43 | success 0.386 ± 0.018 | msg-use 0.228 / 10.49 | distinct 2.1/3 | I(G;M) 0.94 I(K;M) 0.94 I(Z;M) 0.39 I(K;M|Z) 0.20 bits | AUC 0.156 | counterfactual follow 0.388 stay 0.049 | mid-swap follow 0.259 stay 0.064 | cross-play 0.196 | goal-independent share: Q_s 0.40 response 0.31 (43s)
+### sm0.05_k3 --k 3 --spk_policy softmax --spk_temp 0.05 --methods tchr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 tchr_csr     return  -68.21 ± 4.15 | success 0.283 ± 0.011 | msg-use 0.065 / 2.28 | distinct 1.6/3 | I(G;M) 0.25 I(K;M) 0.26 I(Z;M) 0.09 I(K;M|Z) 0.07 bits | AUC 0.108 | counterfactual follow 0.279 stay 0.187 | mid-swap follow 0.237 stay 0.197 | cross-play 0.269 | goal-independent share: Q_s 0.50 response 0.31 (43s)
+### sm0.1_k3 --k 3 --spk_policy softmax --spk_temp 0.1 --methods tchr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 tchr_csr     return  -61.22 ± 2.63 | success 0.246 ± 0.010 | msg-use 0.003 / 0.17 | distinct 1.5/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 I(K;M|Z) 0.00 bits | AUC 0.094 | counterfactual follow 0.243 stay 0.242 | mid-swap follow 0.250 stay 0.243 | cross-play 0.244 | goal-independent share: Q_s 0.64 response 0.29 (43s)
+### eps_tchrcsr_k3 --k 3 --methods tchr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 tchr_csr     return  -57.97 ± 3.10 | success 0.300 ± 0.016 | msg-use 0.076 / 3.55 | distinct 1.7/3 | I(G;M) 0.54 I(K;M) 0.56 I(Z;M) 0.09 I(K;M|Z) 0.34 bits | AUC 0.113 | counterfactual follow 0.297 stay 0.187 | mid-swap follow 0.265 stay 0.214 | cross-play 0.225 | goal-independent share: Q_s 0.45 response 0.26 (43s)
+### sm0.02_k2 --k 2 --spk_policy softmax --spk_temp 0.02 --methods tchr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 tchr_csr     return  -34.03 ± 3.67 | success 0.750 ± 0.040 | msg-use 0.292 / 12.63 | distinct 1.7/2 | I(G;M) 0.69 I(K;M) 0.69 I(Z;M) 0.49 I(K;M|Z) 0.08 bits | AUC 0.384 | counterfactual follow 0.748 stay 0.158 | mid-swap follow 0.538 stay 0.170 | cross-play 0.489 | goal-independent share: Q_s 0.37 response 0.30 (40s)
+### sm0.05_k2 --k 2 --spk_policy softmax --spk_temp 0.05 --methods tchr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 tchr_csr     return  -36.11 ± 2.14 | success 0.629 ± 0.038 | msg-use 0.154 / 5.99 | distinct 1.7/2 | I(G;M) 0.39 I(K;M) 0.39 I(Z;M) 0.24 I(K;M|Z) 0.08 bits | AUC 0.332 | counterfactual follow 0.636 stay 0.311 | mid-swap follow 0.520 stay 0.336 | cross-play 0.534 | goal-independent share: Q_s 0.31 response 0.22 (40s)
+### sm0.1_k2 --k 2 --spk_policy softmax --spk_temp 0.1 --methods tchr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 tchr_csr     return  -42.13 ± 0.53 | success 0.491 ± 0.004 | msg-use 0.001 / 0.02 | distinct 1.4/2 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 I(K;M|Z) 0.00 bits | AUC 0.269 | counterfactual follow 0.498 stay 0.482 | mid-swap follow 0.485 stay 0.495 | cross-play 0.494 | goal-independent share: Q_s 0.63 response 0.25 (40s)
+### eps_tchrcsr_k2 --k 2 --methods tchr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 tchr_csr     return  -32.67 ± 1.36 | success 0.723 ± 0.024 | msg-use 0.253 / 9.43 | distinct 2.0/2 | I(G;M) 0.81 I(K;M) 0.79 I(Z;M) 0.25 I(K;M|Z) 0.39 bits | AUC 0.360 | counterfactual follow 0.729 stay 0.215 | mid-swap follow 0.458 stay 0.412 | cross-play 0.490 | goal-independent share: Q_s 0.05 response 0.08 (40s)
+### held_chrcsr_k3 --k 3 --spk_explore goal --explore_period 1000000000 --methods chr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 chr_csr      return  -63.18 ± 3.86 | success 0.343 ± 0.019 | msg-use 0.161 / 6.84 | distinct 1.8/3 | I(G;M) 0.65 I(K;M) 0.69 I(Z;M) 0.36 I(K;M|Z) 0.22 bits | AUC 0.128 | counterfactual follow 0.342 stay 0.110 | mid-swap follow 0.268 stay 0.114 | cross-play 0.183 | goal-independent share: Q_s 0.51 response 0.29 (43s)
+DONE

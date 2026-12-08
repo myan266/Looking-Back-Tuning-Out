@@ -1,0 +1,12 @@
+### freeze 0.4
+W1207 09:33:19.594405 3437278 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 consistent   return  -40.16 ± 1.77 | success 0.551 ± 0.022 | msg-use 0.085 / 3.58 | distinct 1.6/2 | I(G;M) 0.49 I(K;M) 0.36 I(Z;M) 0.10 I(K;M|Z) 0.15 bits | AUC 0.310 | counterfactual follow 0.553 stay 0.374 | mid-swap follow 0.489 stay 0.400 | cross-play 0.498 | goal-independent share: Q_s 0.38 response 0.32 (41s)
+K=2 canon        return  -50.16 ± 5.06 | success 0.619 ± 0.034 | msg-use 0.235 / 8.73 | distinct 1.7/2 | I(G;M) 0.60 I(K;M) 0.72 I(Z;M) 0.28 I(K;M|Z) 0.11 bits | AUC 0.338 | counterfactual follow 0.628 stay 0.152 | mid-swap follow 0.449 stay 0.163 | cross-play 0.407 | goal-independent share: Q_s 0.14 response 0.34 (67s)
+### freeze 0.6
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 consistent   return  -45.07 ± 2.61 | success 0.575 ± 0.027 | msg-use 0.165 / 5.49 | distinct 1.6/2 | I(G;M) 0.52 I(K;M) 0.49 I(Z;M) 0.15 I(K;M|Z) 0.07 bits | AUC 0.316 | counterfactual follow 0.577 stay 0.240 | mid-swap follow 0.467 stay 0.281 | cross-play 0.332 | goal-independent share: Q_s 0.23 response 0.43 (40s)
+K=2 canon        return  -60.01 ± 6.23 | success 0.645 ± 0.036 | msg-use 0.293 / 9.78 | distinct 1.9/2 | I(G;M) 0.75 I(K;M) 0.90 I(Z;M) 0.34 I(K;M|Z) 0.14 bits | AUC 0.348 | counterfactual follow 0.653 stay 0.067 | mid-swap follow 0.423 stay 0.087 | cross-play 0.333 | goal-independent share: Q_s 0.07 response 0.31 (67s)
+DONE

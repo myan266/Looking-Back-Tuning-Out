@@ -1,0 +1,16 @@
+### k3_fixed_inj_3e7 --k 3 --seeds 32 --neval 50 --probe 1 --timesteps 3e7 --fixed_speaker 1.0 --fixed_eps 1 --ratio 0.5 --csr_ratio 1.0 --methods canon,chr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 canon        return  -53.80 ± 6.85 | success 0.733 ± 0.028 | msg-use 0.491 / 22.17 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 1.08 I(K;M|Z) 0.44 bits | AUC 0.400 | counterfactual follow 0.719 stay 0.008 | mid-swap follow 0.458 stay 0.012 | cross-play - | goal-independent share: Q_s nan response nan (64s)
+K=3 chr_csr      return  -33.07 ± 3.47 | success 0.856 ± 0.022 | msg-use 0.575 / 26.69 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 1.24 I(K;M|Z) 0.35 bits | AUC 0.540 | counterfactual follow 0.850 stay 0.007 | mid-swap follow 0.557 stay 0.009 | cross-play - | goal-independent share: Q_s nan response nan (118s)
+### k3_ps_r08 --k 3 --seeds 32 --neval 50 --probe 1 --timesteps 1e7 --net shared --spk_relabel all --ps 0.1 --ratio 0.8 --csr_ratio 1.0 --methods canon,chr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 canon        return  -44.79 ± 3.40 | success 0.613 ± 0.023 | msg-use 0.406 / 20.62 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 0.95 I(K;M|Z) 0.41 bits | AUC 0.267 | counterfactual follow 0.616 stay 0.009 | mid-swap follow 0.420 stay 0.020 | cross-play 0.259 | goal-independent share: Q_s 0.04 response 0.13 (40s)
+K=3 chr_csr      return  -32.53 ± 3.44 | success 0.747 ± 0.023 | msg-use 0.499 / 25.39 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 1.15 I(K;M|Z) 0.30 bits | AUC 0.320 | counterfactual follow 0.748 stay 0.007 | mid-swap follow 0.506 stay 0.011 | cross-play 0.309 | goal-independent share: Q_s 0.02 response 0.06 (65s)
+### k3_ps_r05 --k 3 --seeds 32 --neval 50 --probe 1 --timesteps 1e7 --net shared --spk_relabel all --ps 0.1 --ratio 0.5 --csr_ratio 1.0 --methods canon,chr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 canon        return  -55.30 ± 5.47 | success 0.543 ± 0.024 | msg-use 0.363 / 19.07 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 0.86 I(K;M|Z) 0.61 bits | AUC 0.219 | counterfactual follow 0.548 stay 0.008 | mid-swap follow 0.361 stay 0.013 | cross-play 0.224 | goal-independent share: Q_s 0.04 response 0.16 (39s)
+K=3 chr_csr      return  -29.60 ± 3.10 | success 0.762 ± 0.023 | msg-use 0.510 / 24.91 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 1.18 I(K;M|Z) 0.41 bits | AUC 0.341 | counterfactual follow 0.761 stay 0.008 | mid-swap follow 0.518 stay 0.009 | cross-play 0.304 | goal-independent share: Q_s 0.02 response 0.05 (64s)
+DONE

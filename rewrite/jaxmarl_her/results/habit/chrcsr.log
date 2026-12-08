@@ -1,0 +1,25 @@
+### k2 r08_s05 --ratio 0.8 --csr_ratio 0.5
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 chr_csr      return  -40.30 ± 4.19 | success 0.706 ± 0.037 | msg-use 0.287 / 11.73 | distinct 1.9/2 | I(G;M) 0.72 I(K;M) 0.81 I(Z;M) 0.45 I(K;M|Z) 0.15 bits | AUC 0.353 | counterfactual follow 0.702 stay 0.123 | mid-swap follow 0.494 stay 0.137 | cross-play 0.481 | goal-independent share: Q_s 0.12 response 0.25 (40s)
+### k2 r08_s1 --ratio 0.8 --csr_ratio 1.0
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 chr_csr      return  -29.16 ± 3.64 | success 0.803 ± 0.038 | msg-use 0.350 / 15.95 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 0.91 I(Z;M) 0.60 I(K;M|Z) 0.19 bits | AUC 0.414 | counterfactual follow 0.803 stay 0.110 | mid-swap follow 0.560 stay 0.120 | cross-play 0.531 | goal-independent share: Q_s 0.02 response 0.14 (40s)
+### k2 r05_s1 --ratio 0.5 --csr_ratio 1.0
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 chr_csr      return  -24.65 ± 1.74 | success 0.893 ± 0.027 | msg-use 0.424 / 18.05 | distinct 2.0/2 | I(G;M) 0.80 I(K;M) 0.96 I(Z;M) 0.76 I(K;M|Z) 0.22 bits | AUC 0.440 | counterfactual follow 0.896 stay 0.052 | mid-swap follow 0.609 stay 0.056 | cross-play 0.386 | goal-independent share: Q_s 0.04 response 0.05 (40s)
+### k3 r08_s05 --ratio 0.8 --csr_ratio 0.5
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 chr_csr      return  -67.24 ± 4.76 | success 0.372 ± 0.019 | msg-use 0.165 / 6.22 | distinct 1.8/3 | I(G;M) 0.55 I(K;M) 0.67 I(Z;M) 0.22 I(K;M|Z) 0.12 bits | AUC 0.157 | counterfactual follow 0.365 stay 0.127 | mid-swap follow 0.279 stay 0.129 | cross-play 0.207 | goal-independent share: Q_s 0.39 response 0.27 (43s)
+### k3 r08_s1 --ratio 0.8 --csr_ratio 1.0
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 chr_csr      return  -61.56 ± 3.56 | success 0.354 ± 0.013 | msg-use 0.163 / 6.96 | distinct 1.8/3 | I(G;M) 0.63 I(K;M) 0.76 I(Z;M) 0.20 I(K;M|Z) 0.18 bits | AUC 0.166 | counterfactual follow 0.349 stay 0.119 | mid-swap follow 0.274 stay 0.136 | cross-play 0.257 | goal-independent share: Q_s 0.27 response 0.28 (43s)
+### k3 r05_s1 --ratio 0.5 --csr_ratio 1.0
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 chr_csr      return  -74.06 ± 4.76 | success 0.311 ± 0.022 | msg-use 0.144 / 6.31 | distinct 1.8/3 | I(G;M) 0.57 I(K;M) 0.68 I(Z;M) 0.27 I(K;M|Z) 0.26 bits | AUC 0.116 | counterfactual follow 0.317 stay 0.103 | mid-swap follow 0.230 stay 0.107 | cross-play 0.219 | goal-independent share: Q_s 0.39 response 0.25 (42s)
+DONE

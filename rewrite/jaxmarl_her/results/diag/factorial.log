@@ -1,0 +1,19 @@
+### shared all reached
+K=3 naive        return  -49.16 ± 1.12 | success 0.309 ± 0.012 | msg-use -0.000 / 0.05 | distinct 1.9/3 | I(G;M) 0.58 I(K;M) 0.08 I(Z;M) 0.00 bits | AUC 0.113 | counterfactual follow 0.310 stay 0.306 | mid-swap follow 0.316 stay 0.305 | cross-play 0.301 | goal-independent share: Q_s 0.45 response 0.37 (39s)
+K=3 canon        return  -68.33 ± 6.25 | success 0.309 ± 0.018 | msg-use 0.102 / 2.84 | distinct 1.9/3 | I(G;M) 0.56 I(K;M) 0.63 I(Z;M) 0.09 bits | AUC 0.115 | counterfactual follow 0.300 stay 0.147 | mid-swap follow 0.261 stay 0.163 | cross-play 0.230 | goal-independent share: Q_s 0.34 response 0.33 (63s)
+### shared own none
+K=3 naive        return  -47.10 ± 0.31 | success 0.344 ± 0.004 | msg-use 0.000 / 0.03 | distinct 1.7/3 | I(G;M) 0.53 I(K;M) 0.04 I(Z;M) 0.00 bits | AUC 0.177 | counterfactual follow 0.336 stay 0.334 | mid-swap follow 0.335 stay 0.339 | cross-play 0.331 | goal-independent share: Q_s 0.39 response 0.34 (38s)
+K=3 canon        return  -58.19 ± 3.10 | success 0.353 ± 0.008 | msg-use 0.094 / 2.01 | distinct 1.6/3 | I(G;M) 0.39 I(K;M) 0.49 I(Z;M) 0.06 bits | AUC 0.162 | counterfactual follow 0.342 stay 0.201 | mid-swap follow 0.315 stay 0.208 | cross-play 0.188 | goal-independent share: Q_s 0.41 response 0.33 (63s)
+### shared own reached
+K=3 naive        return  -52.41 ± 3.36 | success 0.315 ± 0.011 | msg-use -0.000 / 0.09 | distinct 1.8/3 | I(G;M) 0.51 I(K;M) 0.07 I(Z;M) 0.00 bits | AUC 0.123 | counterfactual follow 0.313 stay 0.314 | mid-swap follow 0.316 stay 0.317 | cross-play 0.316 | goal-independent share: Q_s 0.45 response 0.25 (39s)
+K=3 canon        return  -77.08 ± 4.19 | success 0.292 ± 0.018 | msg-use 0.163 / 4.05 | distinct 1.9/3 | I(G;M) 0.72 I(K;M) 0.88 I(Z;M) 0.10 bits | AUC 0.104 | counterfactual follow 0.287 stay 0.042 | mid-swap follow 0.216 stay 0.067 | cross-play 0.143 | goal-independent share: Q_s 0.24 response 0.31 (64s)
+### separate all reached
+K=3 naive        return  -48.08 ± 0.41 | success 0.336 ± 0.004 | msg-use 0.000 / 0.01 | distinct 1.2/3 | I(G;M) 0.17 I(K;M) 0.01 I(Z;M) 0.00 bits | AUC 0.150 | counterfactual follow 0.332 stay 0.336 | mid-swap follow 0.331 stay 0.338 | cross-play 0.328 | goal-independent share: Q_s 0.80 response 0.28 (43s)
+K=3 canon        return  -60.76 ± 3.81 | success 0.345 ± 0.006 | msg-use 0.104 / 3.12 | distinct 1.7/3 | I(G;M) 0.49 I(K;M) 0.54 I(Z;M) 0.08 bits | AUC 0.158 | counterfactual follow 0.342 stay 0.190 | mid-swap follow 0.289 stay 0.200 | cross-play 0.277 | goal-independent share: Q_s 0.41 response 0.33 (71s)
+### separate own none
+K=3 naive        return  -48.48 ± 1.30 | success 0.332 ± 0.004 | msg-use 0.000 / 0.00 | distinct 1.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.161 | counterfactual follow 0.330 stay 0.327 | mid-swap follow 0.336 stay 0.332 | cross-play 0.336 | goal-independent share: Q_s 1.00 response 0.36 (42s)
+K=3 canon        return  -47.46 ± 0.37 | success 0.337 ± 0.004 | msg-use 0.000 / 0.00 | distinct 1.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.163 | counterfactual follow 0.330 stay 0.335 | mid-swap follow 0.336 stay 0.336 | cross-play 0.335 | goal-independent share: Q_s 1.00 response 0.36 (70s)
+### separate own reached
+K=3 naive        return  -47.43 ± 0.36 | success 0.326 ± 0.006 | msg-use 0.000 / -0.04 | distinct 1.5/3 | I(G;M) 0.33 I(K;M) 0.03 I(Z;M) 0.00 bits | AUC 0.164 | counterfactual follow 0.324 stay 0.332 | mid-swap follow 0.333 stay 0.330 | cross-play 0.327 | goal-independent share: Q_s 0.71 response 0.30 (42s)
+K=3 canon        return  -68.09 ± 4.35 | success 0.365 ± 0.014 | msg-use 0.167 / 5.90 | distinct 1.8/3 | I(G;M) 0.60 I(K;M) 0.73 I(Z;M) 0.15 bits | AUC 0.164 | counterfactual follow 0.356 stay 0.116 | mid-swap follow 0.278 stay 0.130 | cross-play 0.204 | goal-independent share: Q_s 0.26 response 0.30 (70s)
+DONE

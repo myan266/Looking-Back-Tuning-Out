@@ -1,0 +1,13 @@
+### move rho 0.3 rel_informative weight 0.25
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel move, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+naive  correct   3.87 ± 0.04 | wrong  3.52 | msg-use   0.32 | cf follow  3.81 stay  3.55 | I(G;M) 0.00 I(K;M) 0.00 bits | spk goal TV 0.198 cook word TV 0.092 | H(K) 0.93 | per-seed correct [3.9000000953674316, 3.9200000762939453, 3.7699999809265137] (261s)
+tchr   correct   3.74 ± 0.09 | wrong  3.13 | msg-use   0.56 | cf follow  3.69 stay  3.18 | I(G;M) 0.00 I(K;M) 0.00 bits | spk goal TV 0.153 cook word TV 0.095 | H(K) 0.93 | per-seed correct [3.609999895095825, 3.9700000286102295, 3.640000104904175] (523s)
+### move rho 0.3 rel_informative weight 0.5
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel move, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+naive  correct   3.96 ± 0.03 | wrong  3.73 | msg-use   0.25 | cf follow  3.99 stay  3.71 | I(G;M) 0.00 I(K;M) 0.00 bits | spk goal TV 0.213 cook word TV 0.095 | H(K) 0.93 | per-seed correct [3.9000000953674316, 4.010000228881836, 3.950000047683716] (261s)
+tchr   correct   3.77 ± 0.07 | wrong  3.41 | msg-use   0.47 | cf follow  3.84 stay  3.30 | I(G;M) 0.00 I(K;M) 0.00 bits | spk goal TV 0.302 cook word TV 0.088 | H(K) 0.92 | per-seed correct [3.7799999713897705, 3.9100000858306885, 3.630000114440918] (528s)
+DONE

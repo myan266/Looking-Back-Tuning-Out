@@ -1,0 +1,13 @@
+### fixed_map 0,1,2
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 naive        return  -48.43 ± 0.65 | success 0.341 ± 0.004 | msg-use 0.002 / 0.44 | distinct 1.8/3 | I(G;M) 1.58 I(K;M) 0.17 I(Z;M) 0.00 I(K;M|Z) 0.24 bits | AUC 0.167 | counterfactual follow 0.336 stay 0.337 | mid-swap follow 0.337 stay 0.341 | cross-play - | goal-independent share: Q_s nan response nan (35s)
+K=3 consistent   return  -40.34 ± 4.94 | success 0.675 ± 0.026 | msg-use 0.449 / 22.40 | distinct 2.8/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 1.05 I(K;M|Z) 0.32 bits | AUC 0.293 | counterfactual follow 0.669 stay 0.008 | mid-swap follow 0.455 stay 0.015 | cross-play - | goal-independent share: Q_s nan response nan (60s)
+K=3 canon        return  -40.34 ± 4.94 | success 0.675 ± 0.026 | msg-use 0.449 / 22.40 | distinct 2.8/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 1.05 I(K;M|Z) 0.32 bits | AUC 0.293 | counterfactual follow 0.669 stay 0.008 | mid-swap follow 0.455 stay 0.015 | cross-play - | goal-independent share: Q_s nan response nan (84s)
+### fixed_map 0,1,1
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 naive        return  -47.26 ± 0.36 | success 0.338 ± 0.004 | msg-use 0.001 / 0.11 | distinct 1.8/3 | I(G;M) 0.92 I(K;M) 0.10 I(Z;M) 0.00 I(K;M|Z) 0.14 bits | AUC 0.179 | counterfactual follow 0.340 stay 0.334 | mid-swap follow 0.333 stay 0.338 | cross-play - | goal-independent share: Q_s nan response nan (34s)
+K=3 consistent   return  -50.53 ± 3.56 | success 0.468 ± 0.021 | msg-use 0.241 / 10.40 | distinct 2.2/3 | I(G;M) 0.92 I(K;M) 0.92 I(Z;M) 0.53 I(K;M|Z) 0.10 bits | AUC 0.228 | counterfactual follow 0.461 stay 0.110 | mid-swap follow 0.360 stay 0.113 | cross-play - | goal-independent share: Q_s nan response nan (57s)
+K=3 canon        return  -50.53 ± 3.56 | success 0.468 ± 0.021 | msg-use 0.241 / 10.40 | distinct 2.2/3 | I(G;M) 0.92 I(K;M) 0.92 I(Z;M) 0.53 I(K;M|Z) 0.10 bits | AUC 0.228 | counterfactual follow 0.461 stay 0.110 | mid-swap follow 0.360 stay 0.113 | cross-play - | goal-independent share: Q_s nan response nan (81s)
+DONE

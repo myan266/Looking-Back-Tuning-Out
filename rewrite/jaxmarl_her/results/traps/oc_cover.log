@@ -1,0 +1,18 @@
+### fixed speaker q=1 cover=0.25
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+W1206 04:04:30.512514 2856938 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+none   correct   3.90 ± 0.04 | wrong  3.20 | msg-use   0.05 | cf follow  3.17 stay  3.85 | I(G;M) 0.25 I(K;M) 0.25 bits | spk goal TV 0.316 cook word TV 0.056 | H(K) 0.99 | per-seed correct [4.0, 3.8499999046325684, 3.859999895095825] (214s)
+naive  correct   4.25 ± 0.04 | wrong  4.25 | msg-use   0.03 | cf follow  4.27 stay  4.22 | I(G;M) 0.25 I(K;M) 0.03 bits | spk goal TV 0.510 cook word TV 0.031 | H(K) 0.46 | per-seed correct [4.340000152587891, 4.179999828338623, 4.230000019073486] (388s)
+tchr   correct   4.24 ± 0.07 | wrong  4.29 | msg-use   0.02 | cf follow  4.29 stay  4.22 | I(G;M) 0.25 I(K;M) 0.11 bits | spk goal TV 0.178 cook word TV 0.050 | H(K) 0.46 | per-seed correct [4.070000171661377, 4.349999904632568, 4.320000171661377] (563s)
+chr    correct   4.24 ± 0.07 | wrong  4.29 | msg-use   0.02 | cf follow  4.29 stay  4.22 | I(G;M) 0.25 I(K;M) 0.11 bits | spk goal TV 0.178 cook word TV 0.050 | H(K) 0.46 | per-seed correct [4.070000171661377, 4.349999904632568, 4.320000171661377] (737s)
+### fixed speaker q=1 cover=0.5
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+none   correct   3.92 ± 0.05 | wrong  2.84 | msg-use   0.17 | cf follow  2.64 stay  3.75 | I(G;M) 0.49 I(K;M) 0.49 bits | spk goal TV 0.405 cook word TV 0.060 | H(K) 0.99 | per-seed correct [3.799999952316284, 4.0, 3.940000057220459] (208s)
+naive  correct   4.21 ± 0.08 | wrong  4.25 | msg-use   0.03 | cf follow  4.27 stay  4.17 | I(G;M) 0.49 I(K;M) 0.06 bits | spk goal TV 0.273 cook word TV 0.033 | H(K) 0.46 | per-seed correct [4.340000152587891, 4.019999980926514, 4.260000228881836] (382s)
+tchr   correct   4.03 ± 0.09 | wrong  4.12 | msg-use  -0.00 | cf follow  4.04 stay  4.03 | I(G;M) 0.49 I(K;M) 0.23 bits | spk goal TV 0.395 cook word TV 0.083 | H(K) 0.46 | per-seed correct [3.9200000762939453, 3.930000066757202, 4.25] (557s)
+chr    correct   4.03 ± 0.09 | wrong  4.12 | msg-use  -0.00 | cf follow  4.04 stay  4.03 | I(G;M) 0.49 I(K;M) 0.23 bits | spk goal TV 0.395 cook word TV 0.083 | H(K) 0.46 | per-seed correct [3.9200000762939453, 3.930000066757202, 4.25] (733s)
+DONE

@@ -1,0 +1,10 @@
+### --seeds 3 --timesteps 3e7 --ps 0 --moa 0 --methods none,naive,tchr,chr --out results/overcooked/ps0_moa0.json
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 1171 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0
+none   correct   4.43 ± 0.01 | wrong  2.91 | msg-use  -0.01 | cf follow  2.90 stay  4.44 | I(G;M) 0.00 I(K;M) 0.00 bits | influence 0.000 | per-seed correct [4.449999809265137, 4.449999809265137, 4.409999847412109] (516s)
+naive  correct   4.44 ± 0.01 | wrong  4.55 | msg-use   0.01 | cf follow  4.55 stay  4.43 | I(G;M) 0.01 I(K;M) 0.00 bits | influence 0.000 | per-seed correct [4.449999809265137, 4.440000057220459, 4.420000076293945] (992s)
+tchr   correct   4.52 ± 0.03 | wrong  4.47 | msg-use   0.00 | cf follow  4.48 stay  4.52 | I(G;M) 0.00 I(K;M) 0.00 bits | influence 0.000 | per-seed correct [4.449999809265137, 4.539999961853027, 4.570000171661377] (2105s)
+chr    correct   0.00 ± 0.00 | wrong  0.00 | msg-use   0.00 | cf follow  0.00 stay  0.00 | I(G;M) 0.00 I(K;M) 0.42 bits | influence 0.000 | per-seed correct [0.0, 0.0, 0.0] (3124s)
+### --seeds 3 --timesteps 3e7 --ps 0.1 --moa 0 --methods none,naive,ad,tchr,chr --out results/overcooked/ps0.1_moa0.json
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 1171 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.1, separate networks
+none   correct   4.51 ± 0.03 | wrong  2.36 | msg-use   0.01 | cf follow  2.40 stay  4.50 | I(G;M) 0.39 I(K;M) 0.39 bits | influence 0.000 | per-seed correct [4.440000057220459, 4.53000020980835, 4.570000171661377] (986s)
+naive  correct   4.44 ± 0.00 | wrong  4.55 | msg-use   0.00 | cf follow  4.54 stay  4.44 | I(G;M) 0.95 I(K;M) 0.11 bits | influence 0.000 | per-seed correct [4.449999809265137, 4.440000057220459, 4.429999828338623] (2009s)
