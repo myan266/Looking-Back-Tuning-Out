@@ -1,0 +1,2 @@
+### --seeds 3 --timesteps 3e7 --ps 0 --moa 0 --methods none,naive,tchr,chr --out results/overcooked/ps0_moa0.json
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 1171 updates of 64x400 steps, moa 0.0

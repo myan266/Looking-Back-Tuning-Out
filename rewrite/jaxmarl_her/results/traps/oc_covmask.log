@@ -1,0 +1,7 @@
+### fixed speaker q=1 cover=0.5 mask_uncovered
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+naive  correct   3.71 ± 0.11 | wrong  3.71 | msg-use   0.05 | cf follow  3.72 stay  3.66 | I(G;M) 0.49 I(K;M) 0.06 bits | spk goal TV 0.449 cook word TV 0.059 | H(K) 0.46 | per-seed correct [3.700000047683716, 3.4800000190734863, 3.940000057220459] (210s)
+chr    correct   3.68 ± 0.11 | wrong  3.27 | msg-use   0.43 | cf follow  3.59 stay  3.25 | I(G;M) 0.49 I(K;M) 0.24 bits | spk goal TV 0.603 cook word TV 0.081 | H(K) 0.47 | per-seed correct [3.4100000858306885, 3.8499999046325684, 3.7799999713897705] (386s)
+DONE

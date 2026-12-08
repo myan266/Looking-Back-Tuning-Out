@@ -1,0 +1,21 @@
+### ps 0 spk_mask none
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+W1206 00:53:09.104515 2747020 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 22.96GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+none   correct   3.91 ± 0.05 | wrong  3.12 | msg-use   0.01 | cf follow  3.14 stay  3.91 | I(G;M) 0.02 I(K;M) 0.02 bits | spk goal TV 0.137 cook word TV 0.035 | per-seed correct [3.9200000762939453, 4.010000228881836, 3.809999942779541] (221s)
+naive  correct   4.26 ± 0.03 | wrong  4.32 | msg-use   0.00 | cf follow  4.28 stay  4.26 | I(G;M) 0.02 I(K;M) 0.00 bits | spk goal TV 0.134 cook word TV 0.020 | per-seed correct [4.329999923706055, 4.199999809265137, 4.269999980926514] (393s)
+tchr   correct   4.16 ± 0.01 | wrong  4.23 | msg-use   0.00 | cf follow  4.23 stay  4.16 | I(G;M) 0.03 I(K;M) 0.01 bits | spk goal TV 0.135 cook word TV 0.008 | per-seed correct [4.190000057220459, 4.159999847412109, 4.130000114440918] (569s)
+chr    correct   1.53 ± 0.06 | wrong  0.66 | msg-use   0.43 | cf follow  0.80 stay  1.11 | I(G;M) 0.08 I(K;M) 0.57 bits | spk goal TV 0.226 cook word TV 0.491 | per-seed correct [1.6799999475479126, 1.4299999475479126, 1.4900000095367432] (743s)
+### ps 0 spk_mask reached
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask reached
+W1206 01:05:36.401748 2753364 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 22.96GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+none   correct   3.92 ± 0.01 | wrong  3.49 | msg-use   0.01 | cf follow  3.49 stay  3.91 | I(G;M) 0.01 I(K;M) 0.01 bits | spk goal TV 0.095 cook word TV 0.027 | per-seed correct [3.940000057220459, 3.890000104904175, 3.930000066757202] (217s)
+naive  correct   4.27 ± 0.04 | wrong  4.27 | msg-use  -0.01 | cf follow  4.25 stay  4.28 | I(G;M) 0.01 I(K;M) 0.00 bits | spk goal TV 0.108 cook word TV 0.019 | per-seed correct [4.25, 4.190000057220459, 4.369999885559082] (388s)
+tchr   correct   4.14 ± 0.07 | wrong  4.11 | msg-use   0.00 | cf follow  4.08 stay  4.14 | I(G;M) 0.02 I(K;M) 0.00 bits | spk goal TV 0.131 cook word TV 0.010 | per-seed correct [4.170000076293945, 4.269999980926514, 3.9700000286102295] (562s)
+chr    correct   1.85 ± 0.68 | wrong  0.73 | msg-use   1.08 | cf follow  1.30 stay  0.77 | I(G;M) 0.12 I(K;M) 0.70 bits | spk goal TV 0.342 cook word TV 0.485 | per-seed correct [0.6100000143051147, 1.5, 3.440000057220459] (736s)
+### ps 0.1 spk_mask none
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.1, separate networks, spk_mask none
+W1206 01:17:50.394035 2756970 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 22.96GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+none   correct   4.09 ± 0.09 | wrong  3.33 | msg-use   0.20 | cf follow  3.44 stay  3.89 | I(G;M) 0.69 I(K;M) 0.69 bits | spk goal TV 0.581 cook word TV 0.064 | per-seed correct [3.9200000762939453, 4.070000171661377, 4.289999961853027] (221s)
+tchr   correct   4.38 ± 0.03 | wrong  4.27 | msg-use   0.06 | cf follow  4.25 stay  4.31 | I(G;M) 0.34 I(K;M) 0.08 bits | spk goal TV 0.410 cook word TV 0.033 | per-seed correct [4.420000076293945, 4.400000095367432, 4.309999942779541] (396s)
+chr    correct   3.84 ± 0.11 | wrong  2.66 | msg-use   0.01 | cf follow  2.70 stay  3.82 | I(G;M) 0.34 I(K;M) 0.34 bits | spk goal TV 0.076 cook word TV 0.044 | per-seed correct [3.8499999046325684, 4.070000171661377, 3.5899999141693115] (569s)
+DONE

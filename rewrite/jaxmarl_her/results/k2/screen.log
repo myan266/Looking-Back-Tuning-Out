@@ -1,0 +1,28 @@
+### results/k2/reached_ps0.json --k 2 --seeds 32 --timesteps 1e7 --neval 50 --probe 1 --net separate --spk_relabel own --ps 0 --spk_mask reached --methods none,naive,consistent,canon
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 none         return  -69.86 ± 8.42 | success 0.510 ± 0.024 | msg-use 0.195 / 7.92 | distinct 1.8/2 | I(G;M) 0.63 I(K;M) 0.63 I(Z;M) 0.16 I(K;M|Z) 0.12 bits | AUC 0.215 | counterfactual follow 0.519 stay 0.123 | mid-swap follow 0.346 stay 0.145 | cross-play 0.314 | goal-independent share: Q_s 0.28 response 0.42 (50s)
+K=2 naive        return  -39.68 ± 0.37 | success 0.508 ± 0.004 | msg-use 0.000 / 0.03 | distinct 1.5/2 | I(G;M) 0.24 I(K;M) 0.02 I(Z;M) 0.00 I(K;M|Z) 0.03 bits | AUC 0.317 | counterfactual follow 0.506 stay 0.496 | mid-swap follow 0.497 stay 0.506 | cross-play 0.496 | goal-independent share: Q_s 0.51 response 0.44 (77s)
+K=2 consistent   return  -38.89 ± 1.44 | success 0.567 ± 0.026 | msg-use 0.090 / 3.91 | distinct 1.7/2 | I(G;M) 0.40 I(K;M) 0.29 I(Z;M) 0.13 I(K;M|Z) 0.10 bits | AUC 0.315 | counterfactual follow 0.569 stay 0.380 | mid-swap follow 0.498 stay 0.399 | cross-play 0.484 | goal-independent share: Q_s 0.35 response 0.28 (104s)
+K=2 canon        return  -51.77 ± 5.85 | success 0.646 ± 0.036 | msg-use 0.260 / 9.02 | distinct 1.9/2 | I(G;M) 0.71 I(K;M) 0.80 I(Z;M) 0.34 I(K;M|Z) 0.15 bits | AUC 0.348 | counterfactual follow 0.654 stay 0.135 | mid-swap follow 0.462 stay 0.151 | cross-play 0.351 | goal-independent share: Q_s 0.12 response 0.30 (130s)
+### results/k2/evidence_ps0.json --k 2 --seeds 32 --timesteps 1e7 --neval 50 --probe 1 --net separate --spk_relabel own --ps 0 --spk_mask evidence --methods consistent,canon
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 consistent   return  -39.12 ± 0.28 | success 0.506 ± 0.004 | msg-use 0.000 / 0.03 | distinct 1.0/2 | I(G;M) 0.03 I(K;M) 0.01 I(Z;M) 0.00 I(K;M|Z) 0.01 bits | AUC 0.314 | counterfactual follow 0.504 stay 0.498 | mid-swap follow 0.500 stay 0.503 | cross-play 0.500 | goal-independent share: Q_s 0.98 response 0.49 (60s)
+K=2 canon        return  -42.91 ± 1.88 | success 0.502 ± 0.004 | msg-use 0.014 / 0.47 | distinct 1.1/2 | I(G;M) 0.05 I(K;M) 0.06 I(Z;M) 0.00 I(K;M|Z) 0.01 bits | AUC 0.309 | counterfactual follow 0.505 stay 0.467 | mid-swap follow 0.485 stay 0.475 | cross-play 0.476 | goal-independent share: Q_s 0.95 response 0.40 (98s)
+### results/k2/reached_ps01.json --k 2 --seeds 32 --timesteps 1e7 --neval 50 --probe 1 --net separate --spk_relabel own --ps 0.1 --spk_mask reached --methods naive,canon
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 naive        return  -39.63 ± 0.32 | success 0.505 ± 0.004 | msg-use 0.002 / 0.23 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 0.08 I(Z;M) 0.00 I(K;M|Z) 0.10 bits | AUC 0.310 | counterfactual follow 0.505 stay 0.494 | mid-swap follow 0.493 stay 0.507 | cross-play 0.500 | goal-independent share: Q_s 0.00 response 0.44 (41s)
+K=2 canon        return  -21.10 ± 2.68 | success 0.943 ± 0.017 | msg-use 0.470 / 21.21 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 1.00 I(Z;M) 0.83 I(K;M|Z) 0.09 bits | AUC 0.512 | counterfactual follow 0.947 stay 0.007 | mid-swap follow 0.641 stay 0.009 | cross-play 0.422 | goal-independent share: Q_s 0.00 response 0.02 (69s)
+### results/pool/evidence.json --k 3 --seeds 32 --timesteps 1e7 --neval 50 --probe 1 --net separate --spk_relabel own --ps 0 --spk_mask evidence --methods consistent,canon
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 consistent   return  -48.61 ± 1.47 | success 0.328 ± 0.010 | msg-use 0.000 / 0.00 | distinct 1.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 I(K;M|Z) 0.00 bits | AUC 0.150 | counterfactual follow 0.323 stay 0.328 | mid-swap follow 0.326 stay 0.324 | cross-play 0.324 | goal-independent share: Q_s 1.00 response 0.33 (59s)
+K=3 canon        return  -47.29 ± 0.30 | success 0.338 ± 0.004 | msg-use 0.000 / 0.00 | distinct 1.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 I(K;M|Z) -0.00 bits | AUC 0.175 | counterfactual follow 0.336 stay 0.335 | mid-swap follow 0.342 stay 0.329 | cross-play 0.331 | goal-independent share: Q_s 1.00 response 0.33 (100s)
+### results/pool/evidence_slow.json --k 3 --seeds 32 --timesteps 1e7 --neval 50 --probe 1 --net separate --spk_relabel own --ps 0 --spk_mask evidence --spk_select slow --slow_tau 0.0005 --methods consistent,canon
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 consistent   return  -47.44 ± 0.41 | success 0.339 ± 0.004 | msg-use 0.000 / 0.00 | distinct 1.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 I(K;M|Z) 0.00 bits | AUC 0.179 | counterfactual follow 0.333 stay 0.331 | mid-swap follow 0.340 stay 0.332 | cross-play 0.330 | goal-independent share: Q_s 1.00 response 0.33 (65s)
+K=3 canon        return  -46.98 ± 0.37 | success 0.339 ± 0.004 | msg-use 0.000 / 0.00 | distinct 1.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 I(K;M|Z) 0.00 bits | AUC 0.179 | counterfactual follow 0.332 stay 0.341 | mid-swap follow 0.340 stay 0.331 | cross-play 0.223 | goal-independent share: Q_s 1.00 response 0.34 (106s)
+DONE

@@ -1,0 +1,61 @@
+### ps 0.1 rho 0.3 none
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.1, separate networks, spk_mask none
+W1206 05:31:01.574065 2907629 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+W1206 05:31:37.630429 2907639 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.35GiB (25070597898 bytes) by rematerialization; only reduced to 54.99GiB (59044561056 bytes), down from 54.99GiB (59044561056 bytes) originally
+W1206 05:31:38.429165 2907626 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 54.39GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+W1206 05:31:41.868141 2907638 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.20GiB (24914879857 bytes) by rematerialization; only reduced to 61.79GiB (66347704480 bytes), down from 61.79GiB (66347704480 bytes) originally
+W1206 05:31:42.341526 2907632 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 61.20GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+none   correct   3.94 ± 0.07 | wrong  2.92 | msg-use   0.06 | cf follow  2.91 stay  3.88 | I(G;M) 0.48 I(K;M) 0.48 bits | spk goal TV 0.296 cook word TV 0.052 | H(K) 0.99 | per-seed correct [3.9000000953674316, 4.039999961853027, 4.039999961853027, 3.9700000286102295, 4.090000152587891, 4.070000171661377, 3.4800000190734863, 3.930000066757202] (300s)
+### ps 0.1 rho 0.3 resim_obs
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.1, separate networks, spk_mask none
+W1206 05:36:04.969498 2911817 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+W1206 05:36:42.446227 2911816 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.35GiB (25070597898 bytes) by rematerialization; only reduced to 54.99GiB (59044561056 bytes), down from 54.99GiB (59044561056 bytes) originally
+W1206 05:36:42.975791 2911823 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 54.39GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+W1206 05:36:46.447778 2911814 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.20GiB (24914879857 bytes) by rematerialization; only reduced to 61.79GiB (66347704480 bytes), down from 61.79GiB (66347704480 bytes) originally
+W1206 05:36:46.913125 2911810 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 61.20GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+tchr   correct   3.87 ± 0.16 | wrong  3.42 | msg-use   0.03 | cf follow  3.49 stay  3.84 | I(G;M) 0.50 I(K;M) 0.48 bits | spk goal TV 0.371 cook word TV 0.055 | H(K) 0.93 | per-seed correct [3.859999895095825, 3.890000104904175, 4.119999885559082, 3.9200000762939453, 4.599999904632568, 4.019999980926514, 2.8299999237060547, 3.7300000190734863] (392s)
+chr    correct   3.82 ± 0.12 | wrong  3.27 | msg-use  -0.02 | cf follow  3.28 stay  3.83 | I(G;M) 0.47 I(K;M) 0.47 bits | spk goal TV 0.331 cook word TV 0.072 | H(K) 0.93 | per-seed correct [3.259999990463257, 4.059999942779541, 3.5299999713897705, 3.9800000190734863, 4.139999866485596, 4.079999923706055, 3.369999885559082, 4.119999885559082] (730s)
+### ps 0.1 rho 0.3 resim_obs + rel_informative
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.1, separate networks, spk_mask none
+W1206 05:48:54.922349 2917576 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.35GiB (25070597898 bytes) by rematerialization; only reduced to 54.99GiB (59044561056 bytes), down from 54.99GiB (59044561056 bytes) originally
+W1206 05:48:55.768882 2917577 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 54.39GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+W1206 05:48:59.273825 2917585 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.20GiB (24914879857 bytes) by rematerialization; only reduced to 61.79GiB (66347704480 bytes), down from 61.79GiB (66347704480 bytes) originally
+W1206 05:48:59.994690 2917573 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 61.20GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+tchr   correct   3.83 ± 0.05 | wrong  3.46 | msg-use   0.02 | cf follow  3.49 stay  3.81 | I(G;M) 0.28 I(K;M) 0.26 bits | spk goal TV 0.324 cook word TV 0.046 | H(K) 0.93 | per-seed correct [3.690000057220459, 3.740000009536743, 3.9100000858306885, 3.8499999046325684, 3.7300000190734863, 4.019999980926514, 3.609999895095825, 4.079999923706055] (450s)
+chr    correct   3.84 ± 0.07 | wrong  3.34 | msg-use  -0.01 | cf follow  3.39 stay  3.85 | I(G;M) 0.49 I(K;M) 0.49 bits | spk goal TV 0.281 cook word TV 0.059 | H(K) 0.92 | per-seed correct [4.010000228881836, 3.7200000286102295, 4.090000152587891, 3.9100000858306885, 3.9600000381469727, 3.799999952316284, 3.380000114440918, 3.869999885559082] (842s)
+### ps 0 rho 0.3 none
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+W1206 06:02:55.932327 2923571 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.35GiB (25070597898 bytes) by rematerialization; only reduced to 54.99GiB (59044561056 bytes), down from 54.99GiB (59044561056 bytes) originally
+W1206 06:02:56.904708 2923572 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 54.39GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+W1206 06:02:59.903720 2923577 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.20GiB (24914879857 bytes) by rematerialization; only reduced to 61.79GiB (66347704480 bytes), down from 61.79GiB (66347704480 bytes) originally
+W1206 06:03:00.388311 2923585 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 61.20GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+none   correct   3.90 ± 0.06 | wrong  3.21 | msg-use   0.01 | cf follow  3.19 stay  3.88 | I(G;M) 0.02 I(K;M) 0.02 bits | spk goal TV 0.123 cook word TV 0.034 | H(K) 0.99 | per-seed correct [3.819999933242798, 3.8299999237060547, 3.880000114440918, 4.059999942779541, 4.130000114440918, 3.990000009536743, 3.509999990463257, 3.950000047683716] (295s)
+### ps 0 rho 0.3 resim_obs
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+W1206 06:07:55.390471 2927562 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.35GiB (25070597898 bytes) by rematerialization; only reduced to 54.99GiB (59044561056 bytes), down from 54.99GiB (59044561056 bytes) originally
+W1206 06:07:57.014954 2927568 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 54.39GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+W1206 06:07:59.630059 2927558 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.20GiB (24914879857 bytes) by rematerialization; only reduced to 61.79GiB (66347704480 bytes), down from 61.79GiB (66347704480 bytes) originally
+W1206 06:08:00.151732 2927559 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 61.20GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+tchr   correct   3.85 ± 0.09 | wrong  3.56 | msg-use  -0.00 | cf follow  3.57 stay  3.86 | I(G;M) 0.01 I(K;M) 0.01 bits | spk goal TV 0.115 cook word TV 0.013 | H(K) 0.93 | per-seed correct [3.5299999713897705, 3.9100000858306885, 3.890000104904175, 3.9800000190734863, 4.260000228881836, 4.039999961853027, 3.4700000286102295, 3.7300000190734863] (394s)
+chr    correct   1.71 ± 0.18 | wrong  1.25 | msg-use   0.27 | cf follow  1.23 stay  1.44 | I(G;M) 0.08 I(K;M) 0.45 bits | spk goal TV 0.246 cook word TV 0.446 | H(K) 0.93 | per-seed correct [1.940000057220459, 0.9800000190734863, 1.9500000476837158, 2.559999942779541, 1.4700000286102295, 2.140000104904175, 1.1299999952316284, 1.5199999809265137] (730s)
+### ps 0 rho 0.3 resim_obs + rel_informative
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+layout test_time_simple, channel talk, K=2 recipes, V=4 words, 390 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+W1206 06:20:08.102567 2933421 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.35GiB (25070597898 bytes) by rematerialization; only reduced to 54.99GiB (59044561056 bytes), down from 54.99GiB (59044561056 bytes) originally
+W1206 06:20:08.880327 2933420 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 54.39GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+W1206 06:20:11.719945 2933417 hlo_rematerialization.cc:3925] Can't reduce memory use below 23.20GiB (24914879857 bytes) by rematerialization; only reduced to 61.79GiB (66347704480 bytes), down from 61.79GiB (66347704480 bytes) originally
+W1206 06:20:12.226749 2933412 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 61.20GiB from the upper end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+tchr   correct   3.84 ± 0.07 | wrong  3.31 | msg-use  -0.00 | cf follow  3.30 stay  3.85 | I(G;M) 0.01 I(K;M) 0.01 bits | spk goal TV 0.111 cook word TV 0.014 | H(K) 0.93 | per-seed correct [3.930000066757202, 3.7100000381469727, 3.609999895095825, 4.059999942779541, 4.039999961853027, 4.03000020980835, 3.490000009536743, 3.880000114440918] (445s)
+chr    correct   1.82 ± 0.30 | wrong  1.22 | msg-use   0.33 | cf follow  1.30 stay  1.49 | I(G;M) 0.07 I(K;M) 0.54 bits | spk goal TV 0.223 cook word TV 0.468 | H(K) 0.94 | per-seed correct [0.0, 2.880000114440918, 1.9199999570846558, 2.3299999237060547, 2.5999999046325684, 1.9600000381469727, 1.4500000476837158, 1.440000057220459] (840s)
+DONE

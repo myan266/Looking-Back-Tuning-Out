@@ -1,0 +1,5 @@
+### --channel move --check_resim
+replay with logged speaker actions: max |obs diff| 0.0; cook position mismatches with a different speaker: 0.0; fraction of cook observations that change: 0.340; deliveries 0.0
+### --channel move --seeds 3 --timesteps 3e7 --moa 0 --methods none,naive,ad,tchr,chr --out results/overcooked/move_moa0.json
+layout test_time_simple, channel move, K=2 recipes, V=4 words, 1171 updates of 64x400 steps, moa 0.0, si 0.0 (policy), ps 0.0, separate networks, spk_mask none
+none   correct   4.53 ± 0.01 | wrong  2.48 | msg-use   1.95 | cf follow  4.43 stay  2.58 | I(G;M) 0.00 I(K;M) 0.00 bits | spk goal TV 0.284 cook word TV 0.080 | H(K) 0.99 | per-seed correct [4.539999961853027, 4.519999980926514, 4.539999961853027] (854s)

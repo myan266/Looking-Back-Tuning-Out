@@ -1,0 +1,8 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 consistent   return  -48.86 ± 3.32 | success 0.537 ± 0.019 | msg-use 0.126 / 3.99 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 0.61 I(Z;M) 0.09 I(K;M|Z) 0.26 bits | AUC 0.326 | counterfactual follow 0.543 stay 0.292 | mid-swap follow 0.465 stay 0.335 | cross-play - | goal-independent share: Q_s nan response nan (32s)
+K=2 canon        return  -65.69 ± 4.78 | success 0.536 ± 0.018 | msg-use 0.253 / 7.19 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 0.99 I(Z;M) 0.13 I(K;M|Z) 0.18 bits | AUC 0.325 | counterfactual follow 0.537 stay 0.030 | mid-swap follow 0.355 stay 0.058 | cross-play - | goal-independent share: Q_s nan response nan (55s)
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=2 consistent   return  -43.56 ± 2.59 | success 0.611 ± 0.031 | msg-use 0.172 / 7.33 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 0.66 I(Z;M) 0.19 I(K;M|Z) 0.23 bits | AUC 0.354 | counterfactual follow 0.613 stay 0.265 | mid-swap follow 0.489 stay 0.346 | cross-play - | goal-independent share: Q_s nan response nan (32s)
+K=2 canon        return  -38.53 ± 4.52 | success 0.764 ± 0.034 | msg-use 0.378 / 16.80 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 1.00 I(Z;M) 0.63 I(K;M|Z) 0.13 bits | AUC 0.391 | counterfactual follow 0.767 stay 0.009 | mid-swap follow 0.496 stay 0.020 | cross-play - | goal-independent share: Q_s nan response nan (55s)

@@ -1,0 +1,20 @@
+### k3_fixed_inj --k 3 --seeds 32 --neval 50 --probe 1 --ratio 0.5 --csr_ratio 1.0 --timesteps 1e7 --fixed_speaker 1.0 --fixed_eps 1 --methods canon,chr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 canon        return  -52.36 ± 5.27 | success 0.546 ± 0.025 | msg-use 0.364 / 18.97 | distinct 3.0/3 | I(G;M) 1.35 I(K;M) 1.58 I(Z;M) 0.84 I(K;M|Z) 0.62 bits | AUC 0.207 | counterfactual follow 0.546 stay 0.008 | mid-swap follow 0.359 stay 0.018 | cross-play - | goal-independent share: Q_s nan response nan (35s)
+K=3 chr_csr      return  -30.38 ± 3.34 | success 0.734 ± 0.023 | msg-use 0.492 / 25.64 | distinct 3.0/3 | I(G;M) 1.35 I(K;M) 1.58 I(Z;M) 1.16 I(K;M|Z) 0.43 bits | AUC 0.316 | counterfactual follow 0.738 stay 0.008 | mid-swap follow 0.511 stay 0.010 | cross-play - | goal-independent share: Q_s nan response nan (60s)
+### k3_fixed_pool04 --k 3 --seeds 32 --neval 50 --probe 1 --ratio 0.5 --csr_ratio 1.0 --timesteps 1e7 --fixed_speaker 1.0 --fixed_eps 1 --fixed_map_early 0,0,0 --map_switch 0.4 --methods canon,chr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 canon        return  -89.60 ± 5.37 | success 0.334 ± 0.012 | msg-use 0.221 / 8.95 | distinct 3.0/3 | I(G;M) 1.35 I(K;M) 1.58 I(Z;M) 0.21 I(K;M|Z) 0.89 bits | AUC 0.129 | counterfactual follow 0.336 stay 0.009 | mid-swap follow 0.191 stay 0.026 | cross-play - | goal-independent share: Q_s nan response nan (34s)
+K=3 chr_csr      return  -79.05 ± 7.47 | success 0.450 ± 0.021 | msg-use 0.300 / 15.11 | distinct 3.0/3 | I(G;M) 1.35 I(K;M) 1.58 I(Z;M) 0.62 I(K;M|Z) 0.73 bits | AUC 0.166 | counterfactual follow 0.452 stay 0.007 | mid-swap follow 0.249 stay 0.017 | cross-play - | goal-independent share: Q_s nan response nan (58s)
+### k3_onehot --k 3 --seeds 32 --neval 50 --probe 1 --ratio 0.5 --csr_ratio 1.0 --net separate --spk_relabel own --spk_mask reached --ps 0 --timesteps 1e7 --goal_obs onehot --methods canon,chr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 canon        return  -72.35 ± 4.63 | success 0.335 ± 0.004 | msg-use 0.140 / 5.51 | distinct 1.7/3 | I(G;M) 0.51 I(K;M) 0.62 I(Z;M) 0.10 I(K;M|Z) 0.15 bits | AUC 0.128 | counterfactual follow 0.324 stay 0.125 | mid-swap follow 0.255 stay 0.138 | cross-play 0.246 | goal-independent share: Q_s 0.37 response 0.33 (42s)
+K=3 chr_csr      return  -61.48 ± 3.60 | success 0.356 ± 0.022 | msg-use 0.185 / 8.26 | distinct 2.0/3 | I(G;M) 0.71 I(K;M) 0.85 I(Z;M) 0.38 I(K;M|Z) 0.32 bits | AUC 0.133 | counterfactual follow 0.362 stay 0.082 | mid-swap follow 0.266 stay 0.091 | cross-play 0.214 | goal-independent share: Q_s 0.25 response 0.22 (70s)
+### k3_chrcsr_3e7 --k 3 --seeds 32 --neval 50 --probe 1 --ratio 0.5 --csr_ratio 1.0 --net separate --spk_relabel own --spk_mask reached --ps 0 --timesteps 3e7 --methods chr_csr
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 chr_csr      return  -67.07 ± 5.12 | success 0.397 ± 0.020 | msg-use 0.155 / 6.43 | distinct 1.6/3 | I(G;M) 0.47 I(K;M) 0.56 I(Z;M) 0.36 I(K;M|Z) 0.15 bits | AUC 0.237 | counterfactual follow 0.393 stay 0.173 | mid-swap follow 0.301 stay 0.169 | cross-play 0.241 | goal-independent share: Q_s 0.46 response 0.22 (77s)
+DONE

@@ -1,0 +1,7 @@
+### pool04_k2 --k 2 --fixed_speaker 1.0 --fixed_eps 1 --fixed_map_early 0,0 --map_switch 0.4 --methods canon,csr_canon
+K=2 canon        return  -65.69 ± 4.78 | success 0.536 ± 0.018 | msg-use 0.253 / 7.19 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 0.99 I(Z;M) 0.13 I(K;M|Z) 0.18 bits | AUC 0.325 | counterfactual follow 0.537 stay 0.030 | mid-swap follow 0.355 stay 0.058 | cross-play - | goal-independent share: Q_s nan response nan (32s)
+K=2 csr_canon    return  -21.18 ± 1.15 | success 0.949 ± 0.015 | msg-use 0.470 / 20.31 | distinct 2.0/2 | I(G;M) 0.83 I(K;M) 1.00 I(Z;M) 0.83 I(K;M|Z) 0.29 bits | AUC 0.455 | counterfactual follow 0.948 stay 0.007 | mid-swap follow 0.634 stay 0.011 | cross-play - | goal-independent share: Q_s nan response nan (55s)
+### inj_k3 --k 3 --fixed_speaker 1.0 --fixed_eps 1 --ratio 0.5 --methods canon,chr_csr
+K=3 canon        return  -52.36 ± 5.27 | success 0.546 ± 0.025 | msg-use 0.364 / 18.97 | distinct 3.0/3 | I(G;M) 1.35 I(K;M) 1.58 I(Z;M) 0.84 I(K;M|Z) 0.62 bits | AUC 0.207 | counterfactual follow 0.546 stay 0.008 | mid-swap follow 0.359 stay 0.018 | cross-play - | goal-independent share: Q_s nan response nan (36s)
+K=3 chr_csr      return  -45.77 ± 6.31 | success 0.684 ± 0.027 | msg-use 0.458 / 23.30 | distinct 3.0/3 | I(G;M) 1.35 I(K;M) 1.58 I(Z;M) 1.05 I(K;M|Z) 0.46 bits | AUC 0.288 | counterfactual follow 0.683 stay 0.007 | mid-swap follow 0.445 stay 0.010 | cross-play - | goal-independent share: Q_s nan response nan (61s)
+DONE
