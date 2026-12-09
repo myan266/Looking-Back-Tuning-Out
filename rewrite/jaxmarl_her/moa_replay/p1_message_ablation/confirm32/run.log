@@ -1,0 +1,45 @@
+[CpuDevice(id=0)] disjoint keys verified 9b1ef54bb9b6b07917a97600670ae564f99785032cd404501a8c9e641e8bb3ad
+Mon Dec  7 04:13:56 PST 2026 starting 6120701 logged
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=8 canon        return  -36.16 ± 4.62 | success 0.715 ± 0.078 | msg-use 0.586 / 23.15 | distinct 7.6/8 | I(G;M) 2.54 I(K;M) 2.89 I(Z;M) 1.40 bits | AUC 0.457 | counterfactual follow 0.726 stay 0.044 | mid-swap follow 0.550 stay 0.080 | cross-play 0.090 (925s)
+Mon Dec  7 04:29:24 PST 2026 starting 6120701 replay
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=8 canon        return  -21.76 ± 1.88 | success 0.932 ± 0.027 | msg-use 0.803 / 35.62 | distinct 7.8/8 | I(G;M) 2.57 I(K;M) 2.93 I(Z;M) 1.97 bits | AUC 0.649 | counterfactual follow 0.925 stay 0.016 | mid-swap follow 0.666 stay 0.030 | cross-play 0.042 (931s)
+Mon Dec  7 04:44:59 PST 2026 starting 6120702 logged
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=8 canon        return  -42.02 ± 4.49 | success 0.623 ± 0.071 | msg-use 0.505 / 17.54 | distinct 7.6/8 | I(G;M) 2.53 I(K;M) 2.88 I(Z;M) 1.19 bits | AUC 0.389 | counterfactual follow 0.624 stay 0.063 | mid-swap follow 0.478 stay 0.120 | cross-play 0.149 (925s)
+Mon Dec  7 05:00:28 PST 2026 starting 6120702 replay
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=8 canon        return  -20.83 ± 1.46 | success 0.949 ± 0.024 | msg-use 0.823 / 36.45 | distinct 7.8/8 | I(G;M) 2.56 I(K;M) 2.94 I(Z;M) 2.04 bits | AUC 0.692 | counterfactual follow 0.946 stay 0.013 | mid-swap follow 0.678 stay 0.028 | cross-play 0.199 (946s)
+Mon Dec  7 05:16:17 PST 2026 starting 6120703 logged
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=8 canon        return  -35.88 ± 3.34 | success 0.698 ± 0.068 | msg-use 0.571 / 21.08 | distinct 7.2/8 | I(G;M) 2.46 I(K;M) 2.79 I(Z;M) 1.43 bits | AUC 0.430 | counterfactual follow 0.692 stay 0.053 | mid-swap follow 0.533 stay 0.084 | cross-play 0.109 (935s)
+Mon Dec  7 05:31:56 PST 2026 starting 6120703 replay
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=8 canon        return  -28.51 ± 3.10 | success 0.827 ± 0.051 | msg-use 0.691 / 28.97 | distinct 7.6/8 | I(G;M) 2.54 I(K;M) 2.90 I(Z;M) 1.76 bits | AUC 0.545 | counterfactual follow 0.831 stay 0.036 | mid-swap follow 0.615 stay 0.052 | cross-play 0.095 (942s)
+Mon Dec  7 05:47:41 PST 2026 starting 6120704 logged
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=8 canon        return  -38.51 ± 5.74 | success 0.613 ± 0.108 | msg-use 0.482 / 19.55 | distinct 7.5/8 | I(G;M) 2.48 I(K;M) 2.84 I(Z;M) 1.20 bits | AUC 0.405 | counterfactual follow 0.615 stay 0.066 | mid-swap follow 0.448 stay 0.092 | cross-play 0.158 (940s)
+Mon Dec  7 06:03:24 PST 2026 starting 6120704 replay
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=8 canon        return  -29.46 ± 2.47 | success 0.828 ± 0.038 | msg-use 0.700 / 28.76 | distinct 7.2/8 | I(G;M) 2.46 I(K;M) 2.80 I(Z;M) 1.80 bits | AUC 0.553 | counterfactual follow 0.824 stay 0.033 | mid-swap follow 0.591 stay 0.041 | cross-play 0.135 (929s)
+success 0.66229 0.88391 0.22162 0.14166 0.30481 26.0 0.0
+shuffled 0.12604 0.12952 0.00348 -0.00098 0.00806 19.0 0.0
+use 0.53625 0.75439 0.21814 0.1391 0.3009 26.0 0.0
+avg_success 0.42017 0.60986 0.18969 0.12622 0.25269 26.0 0.0
+avg_use 0.30866 0.49889 0.19023 0.12625 0.25415 26.0 0.0
+cf_follow 0.66425 0.88123 0.21698 0.14001 0.29554 27.0 0.0
+swap_follow 0.5022 0.63751 0.13531 0.08331 0.1897 25.0 0.0
+distinct 7.5 7.59375 0.09375 -0.15625 0.3125 8.0 20.0
+GM 2.50384 2.53106 0.02722 -0.02595 0.07529 15.0 6.0
+KM 2.84815 2.8937 0.04555 -0.02246 0.10688 21.0 0.0
+ZM 1.30518 1.89165 0.58647 0.36175 0.81505 26.0 0.0
+Root differences [0.21728516 0.32592773 0.12866211 0.21459961]

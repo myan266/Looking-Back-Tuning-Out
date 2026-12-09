@@ -116,8 +116,12 @@ p.add_argument("--spk_explore", default="iid", choices=["iid", "goal"],
                 help="speaker's exploratory word: iid = a fresh uniform word every episode (independent of the goal); "
                      "goal = a uniform word per goal, held for --explore_period updates (exploration as a random code)")
 p.add_argument("--explore_period", type=int, default=500, help="updates between redraws of the exploratory words (goal)")
+p.add_argument("--moa_message", choices=["replay", "logged", "original_goal"], default="replay",
+               help="Message for the action-prediction loss only. Logged uses the word heard at collection.")
 p.add_argument("--ne", type=int, default=20, help="episodes collected per update (fewer = more updates per env step)")
+p.add_argument("--keep_moa_head", action="store_true", help="Keep MOA architecture at zero loss weight.")
 a = p.parse_args()
+has_moa_head = a.moa > 0 or a.keep_moa_head
 K = a.k
 
 
@@ -163,7 +167,7 @@ BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2, max(K, 5)
-ACT_OUT = ACT + (5 if a.moa > 0 else 0)                # MOA head: outputs ACT..ACT+4
+ACT_OUT = ACT + (5 if has_moa_head else 0)                # MOA head: outputs ACT..ACT+4
 CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
         "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "borrow": 14, "borrow_gate": 16, "canon": 20, "canon_rel": 21, "smodel": 24, "smodel_rel": 25, "csr": 26, "csr_canon": 27, "chr_csr": 28, "tchr_csr": 29, "chr_bal": 30, "chr_sens": 31, "post": 32, "post_log": 33, "post_all": 34, "post_all_log": 35}
 # canon = CHR (canonical hindsight replay); canon_rel = CHR on relabeled samples only; consistent = TCHR (sampled);
@@ -208,7 +212,7 @@ class AttnNet(nn.Module):
         z = jnp.concatenate([vel, prel, pooled], -1)
         lis = nn.Dense(5)(nn.relu(nn.Dense(h)(nn.relu(nn.Dense(h)(z)))))
         lis = jnp.concatenate([lis, jnp.zeros(lis.shape[:-1] + (ACT - 5,))], -1)
-        if a.moa > 0:
+        if has_moa_head:
             lis = jnp.concatenate([lis, nn.Dense(5, name="moa")(nn.relu(nn.Dense(h)(z)))], -1)
         return jnp.where(x[..., -1:] > 0.5, lis, spk)
 
@@ -241,6 +245,12 @@ def speaker_obs(goal):
 
 def listener_obs(pos, vel, comm):
     return jnp.concatenate([vel, (pos[2:] - pos[1]).ravel(), comm, jnp.zeros(PADL), jnp.array([0.0, 1.0])])
+
+
+def logged_moa_obs(replay_obs, heard, t):
+    # Replace only the communication slice. The first action precedes delivery.
+    start = 2 + 2 * K
+    return replay_obs.at[:, start:start + K].set(jnp.where(t[:, None] > 0, heard, 0.0))
 
 
 def reward(pos, goal):
@@ -646,7 +656,15 @@ def make_train(code0, code1=None):
                     td = jnp.where((code == 34) | (code == 35), jnp.sum(w_all * (qa - y_all) ** 2) / B, td)
                 loss = td + jnp.sum(sw * (qs - ys) ** 2) / jnp.maximum(sw.sum(), 1.0) + a.ps * ps
                 if a.moa > 0:   # MOA: predict the listener's logged move from its observation
-                    lg = net.apply(pp, o0)[:, ACT:ACT + 5]
+                    aux_obs = o0
+                    if a.moa_message == "logged":
+                        aux_obs = logged_moa_obs(o0, buf["comm"][ei, t], t)
+                    elif a.moa_message == "original_goal":
+                        # Current greedy word for the pre-relabel goal. Preserve the delivery delay.
+                        clean = (jnp.where(FIXED_LATE[0], FMAP[g0], FMAP_E[g0]) if a.fixed_speaker >= 0
+                                 else speak(params, g0, r6, 0.0, chan))
+                        aux_obs = logged_moa_obs(o0, jax.nn.one_hot(clean, K), t)
+                    lg = net.apply(pp, aux_obs)[:, ACT:ACT + 5]
                     loss = loss - a.moa * jnp.mean(jnp.take_along_axis(jax.nn.log_softmax(lg), mv[:, None], -1))
                 if a.pl > 0:   # positive listening: actions should depend on which word is heard
                     oall = jax.vmap(lambda m: jax.vmap(listener_obs)(pos[ar, t], vel[ar, t],
