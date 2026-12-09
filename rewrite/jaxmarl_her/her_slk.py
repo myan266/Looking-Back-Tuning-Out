@@ -680,7 +680,10 @@ def make_train(code0, code1=None):
             opt = jax.tree.map(lambda x, y_: jnp.where(learn, x, y_), opt2, opt)
             tparams = jax.tree.map(lambda x, y_: jnp.where(it % TARGET_EVERY == 0, x, y_), params, tparams)
             # mutual-information counts for this window
-            cKM = cKM.at[goal, jnp.where(masked, K, msg)].add(1.0)   # masked messages are a separate symbol
+            pairs = cKM.at[goal, jnp.where(masked, K, msg)].add(1.0)   # masked messages are a separate symbol
+            if ALL:   # all-message replay trains every word on every sample, paired with goals as p(m) p(k|m)
+                pairs = jnp.where((code == 34) | (code == 35), cKM.at[:, :K].add(B * PJa / PJa.sum()), pairs)
+            cKM = pairs
             cGM = cGM.at[g0, m0].add(1.0)
             cZM = cZM.at[ach, m0].add(avail.astype(jnp.float32))
             cKMZ = cKMZ.at[jnp.where(avail, ach, K), goal, jnp.where(masked, K, msg)].add(1.0)   # (achieved or none, reward goal, trained word)
