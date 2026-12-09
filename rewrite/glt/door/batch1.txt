@@ -1,0 +1,4 @@
+canon --methods canon --seeds 8
+navigator30 --methods canon --seeds 8 --navigator 0.3
+guided --methods canon --seeds 8 --supervision 0.3 --navigator 0.3
+full --methods canon --seeds 8 --supervision 0.3 --spare 0.3 --navigator 0.1 --huber --all_goal 2

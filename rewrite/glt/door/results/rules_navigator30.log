@@ -1,0 +1,8 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+none        success(joint act) 0.884 ± 0.028 | joint steps 11.91 | listener reached goal 0.884 | msg-use 0.543 ± 0.021 | train joint-act any/true 0.544/0.436 | AUC 0.455 (85s)
+            listener ends at goal 0.832, other landmark 0.002, nowhere 0.166 | goal door held: all steps 0.761, while listener at goal 1.000 | reached with shuffled messages 0.341 | distinct words 3.00
+naive       success(joint act) 0.648 ± 0.049 | joint steps 8.36 | listener reached goal 0.649 | msg-use 0.371 ± 0.034 | train joint-act any/true 0.441/0.299 | AUC 0.254 (175s)
+            listener ends at goal 0.571, other landmark 0.039, nowhere 0.390 | goal door held: all steps 0.552, while listener at goal 0.999 | reached with shuffled messages 0.278 | distinct words 3.00
+consistent  success(joint act) 0.939 ± 0.017 | joint steps 13.13 | listener reached goal 0.939 | msg-use 0.584 ± 0.012 | train joint-act any/true 0.605/0.476 | AUC 0.507 (259s)
+            listener ends at goal 0.901, other landmark 0.002, nowhere 0.097 | goal door held: all steps 0.724, while listener at goal 1.000 | reached with shuffled messages 0.355 | distinct words 3.00

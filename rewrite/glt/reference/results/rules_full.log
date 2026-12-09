@@ -1,0 +1,8 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+none        return  -16.17 ± 0.27 | success(both) 0.960 ± 0.029 | msg-use: return gap  22.40 ± 0.39, success gap 0.847 | distinct 3.00 | AUC -41.76 (139s)
+            per agent: at goal 0.979, other landmark 0.000, nowhere 0.021, at goal with shuffled messages 0.334
+naive       return  -20.82 ± 1.16 | success(both) 0.707 ± 0.066 | msg-use: return gap  17.70 ± 1.11, success gap 0.607 | distinct 3.00 | AUC -44.09 (256s)
+            per agent: at goal 0.829, other landmark 0.084, nowhere 0.086, at goal with shuffled messages 0.312
+consistent  return  -15.95 ± 0.16 | success(both) 0.992 ± 0.002 | msg-use: return gap  22.51 ± 0.27, success gap 0.875 | distinct 3.00 | AUC -34.01 (412s)
+            per agent: at goal 0.996, other landmark 0.000, nowhere 0.004, at goal with shuffled messages 0.340

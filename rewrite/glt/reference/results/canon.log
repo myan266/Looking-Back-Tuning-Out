@@ -1,0 +1,4 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+canon       return  -47.35 ± 4.26 | success(both) 0.186 ± 0.040 | msg-use: return gap   8.08 ± 1.05, success gap 0.165 | distinct 3.00 | AUC -65.44 (153s)
+            per agent: at goal 0.401, other landmark 0.014, nowhere 0.586, at goal with shuffled messages 0.145

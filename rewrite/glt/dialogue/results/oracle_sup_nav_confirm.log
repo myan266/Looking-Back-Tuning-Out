@@ -1,0 +1,4 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+2026-12-07 18:39:08.221986: E external/xla/xla/stream_executor/cuda/cuda_timer.cc:86] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+K=8 R=3 ask    all tchr_full  success 0.493 ± 0.004 | msg-use 0.370 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 0.29 I(K;L) 0.42 incons 0.00 | AUC 0.390 | cf 0.492/0.072 mid 0.333/0.092 swap 0.432/0.079 | resp 1.00 | ends goal/other/nowhere 0.484/0.434/0.083 | greedy speaker bits 0.01 (786s)
