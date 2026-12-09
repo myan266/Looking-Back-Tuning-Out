@@ -133,12 +133,21 @@ def spare_word_partners(words):
     return jnp.argmax(pairing, axis=1), pairing.any(1), used
 
 
-def word_meanings(words):
-    """For one speaker's word per goal [3]: the goal each word names now [V], and which goals own their word [3]."""
-    partner, _, used = spare_word_partners(words)
+def word_meanings(words, partner, used):
+    """Return owners and target IDs; callers must mask unmatched unused words."""
     lowest_user = jnp.argmax(words[None, :] == jnp.arange(V)[:, None], axis=1)
     owners = jnp.argmax(words[:, None] == words[None, :], axis=1) == jnp.arange(3)
     return jnp.where(used, lowest_user, partner), owners
+
+
+def decode_loss(errors, used, paired, split):
+    """Average only used or explicitly paired words, never spare vocabulary capacity."""
+    def masked_mean(mask):
+        return jnp.sum(jnp.where(mask, errors, 0.0)) / jnp.maximum(mask.sum(), 1)
+
+    if split:
+        return masked_mean(used) + masked_mean(paired)
+    return masked_mean(used | paired)
 
 
 def make_train(code):
@@ -258,7 +267,7 @@ def make_train(code):
             # canonical[s, k]: speaker s's most likely word for partner goal k; agent i hears speaker SENDER[i]
             goal_speaker_obs = jnp.stack([jax.vmap(speaker_obs, in_axes=(0, None))(jnp.arange(3), i) for i in range(2)])
             canonical = jnp.argmax(net.apply(params, goal_speaker_obs)[..., 5:NOUT], -1)
-            active = (t > 0).astype(jnp.float32)
+            active = t > 0
 
             def goal_view(goal_index):
                 words = jnp.broadcast_to(jax.nn.one_hot(canonical[:, goal_index], V), (B, 2, V))
@@ -275,9 +284,9 @@ def make_train(code):
             partner, has_partner, used = jax.vmap(spare_word_partners)(canonical)       # per speaker: [2,V]
             heard_used = used[SENDER[None, :], heard]
             reserved_goal = partner[SENDER[None, :], heard]
-            normal = active[:, None] * heard_used
-            spare = active[:, None] * ~heard_used * has_partner[SENDER[None, :], heard]
-            meaning, owners = jax.vmap(word_meanings)(canonical)                        # per speaker: [2,V], [2,3]
+            normal = active[:, None] & heard_used
+            spare = active[:, None] & ~heard_used & has_partner[SENDER[None, :], heard]
+            meaning, owners = jax.vmap(word_meanings)(canonical, partner, used)  # per speaker: [2,V], [2,3]
             named_goal = meaning[SENDER[None, :], heard]
             # owner_goal[k, i]: goal k owns its word in the code that agent i hears
             owner_goal = owners[SENDER].T if a.owner_td else jnp.ones((3, 2), bool)
@@ -291,11 +300,7 @@ def make_train(code):
                 supervised = jnp.sum(normal * (semantic + offset_error(g0))) / jnp.maximum(normal.sum(), 1)
                 prepared = jnp.sum(spare * offset_error(reserved_goal)) / jnp.maximum(spare.sum(), 1)
                 decode_error = offset_error(named_goal)
-                decoded = jnp.sum(active[:, None] * decode_error) / jnp.maximum(2 * active.sum(), 1)
-                if a.decode_split:
-                    unused = active[:, None] * ~heard_used
-                    decoded = (jnp.sum(normal * decode_error) / jnp.maximum(normal.sum(), 1)
-                               + jnp.sum(unused * decode_error) / jnp.maximum(unused.sum(), 1))
+                decoded = decode_loss(decode_error, normal, spare, a.decode_split)
                 return a.supervision * supervised + a.spare * prepared + a.decode * decoded
 
             def loss_fn(pp):

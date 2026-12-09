@@ -5,6 +5,7 @@ Run beside her_slk.py and rules.py as
 The round file SEARCH_ROOT/rounds/ROUND.json holds the cohort and the candidates. A candidate has a loss body,
 and optionally a replay body and the seven exploration weights of her_slk.py. Every run uses 10M steps per seed.
 """
+import hashlib
 import json
 import os
 import time
@@ -19,18 +20,43 @@ from rules import compile_rule
 
 COHORT_OFFSET = {'dev': 0, 'val': 1000, 'confirm': 2000}
 COHORT_SEEDS = {'dev': 8, 'val': 8, 'confirm': 32}
-assert trainer.a.timesteps == 10_000_000 and jax.default_backend() == 'gpu'
 root = Path(os.environ['SEARCH_ROOT'])
 round_name, candidate_name = os.environ['ROUND'], os.environ['CANDIDATE']
-round_spec = json.loads((root / 'rounds' / f'{round_name}.json').read_text())
+round_bytes = (root / 'rounds' / f'{round_name}.json').read_bytes()
+round_spec = json.loads(round_bytes)
 candidate = round_spec['candidates'][candidate_name]
 cohort = round_spec['cohort']
 goal_count = trainer.K
+expected = {'k': round_spec['k'], 'listener': round_spec['listener'],
+            'timesteps': 10_000_000, 'batch': 32, 'reward': 'sparse', 'gamma': 0.9}
+for field, value in expected.items():
+    actual = getattr(trainer.a, field)
+    if actual != value:
+        raise SystemExit(f"{round_name} requires --{field.replace('_', '-')}={value}; got {actual}.")
+if trainer.NU * trainer.NE * trainer.T != expected['timesteps']:
+    raise SystemExit("Rollout geometry does not produce exactly 10,000,000 environment steps.")
+directory = root / 'results' / round_name
+run_tag = os.environ.get('SEARCH_RUN_TAG')
+if run_tag:
+    if Path(run_tag).name != run_tag or run_tag in {'.', '..'}:
+        raise SystemExit("SEARCH_RUN_TAG must be a single directory name.")
+    directory /= run_tag
+summary_path = directory / f'{candidate_name}.json'
+arrays_path = directory / f'{candidate_name}.npz'
 # Rules are written for eight goals; arange(8) is the only place where the goal count appears.
 trainer.loss_rule = compile_rule('loss', candidate['loss'].replace('arange(8)', f'arange({goal_count})'))
 trainer.replay_rule = compile_rule('replay', candidate.get('replay', 'return goal').replace('arange(8)', f'arange({goal_count})'))
-weights = jnp.array(candidate.get('weights', [.1, .1, 0., .3, 0., 0., 0.]), dtype=jnp.float32)
-assert weights.shape == (7,)
+weight_values = candidate.get('weights', [.1, .1, 0., .3, 0., 0., 0.])
+if len(weight_values) != 7:
+    raise SystemExit("A candidate must specify seven weights.")
+if os.environ.get('SEARCH_VALIDATE_ONLY') == '1':
+    print(f"{round_name}/{candidate_name}: configuration valid (no training started).")
+    raise SystemExit(0)
+if summary_path.exists() or arrays_path.exists():
+    raise SystemExit("Result already exists. Set SEARCH_RUN_TAG to a new name for a rerun.")
+if jax.default_backend() != 'gpu':
+    raise SystemExit("Landmark confirmation runs require a JAX GPU backend.")
+weights = jnp.array(weight_values, dtype=jnp.float32)
 phase = trainer.make_phase(trainer.CODE['canon'], trainer.NU)
 first_seed = 2027000000 + 10000 * goal_count + COHORT_OFFSET[cohort]
 
@@ -57,6 +83,9 @@ final, curve, outcome = np.concatenate(finals), np.concatenate(curves), np.conca
 seed_count = len(final)
 summary = dict(
     candidate=candidate_name, k=goal_count, listener=trainer.a.listener, cohort=cohort, seeds=seed_count,
+    run_config=dict(vars(trainer.a), round=round_name, run_tag=run_tag, replay_method='canon',
+                    manifest_sha256=hashlib.sha256(round_bytes).hexdigest(),
+                    seed_ids=list(range(first_seed, first_seed + seed_count))),
     finite=bool(np.isfinite(final).all()),
     success=float(final[:, 1].mean()), success_se=float(final[:, 1].std(ddof=1) / np.sqrt(seed_count)),
     shuffled=float(final[:, 3].mean()), distinct_words=float(final[:, 4].mean()),
@@ -68,8 +97,9 @@ summary = dict(
     success_curve=[round(float(value), 3) for value in curve.mean(axis=0)],
     seconds=round(time.time() - started_at),
 )
-directory = root / 'results' / round_name
 directory.mkdir(exist_ok=True, parents=True)
-np.savez_compressed(directory / f'{candidate_name}.npz', final=final, curve=curve, outcome=outcome)
-(directory / f'{candidate_name}.json').write_text(json.dumps(summary, indent=1) + '\n')
+with arrays_path.open('xb') as f:
+    np.savez_compressed(f, final=final, curve=curve, outcome=outcome)
+with summary_path.open('x') as f:
+    f.write(json.dumps(summary, indent=1) + '\n')
 print(candidate_name, round(summary['success'], 4), flush=True)

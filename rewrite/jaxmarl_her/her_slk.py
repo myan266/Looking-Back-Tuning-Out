@@ -117,10 +117,17 @@ p.add_argument("--spk_explore", default="iid", choices=["iid", "goal"],
                      "goal = a uniform word per goal, held for --explore_period updates (exploration as a random code)")
 p.add_argument("--explore_period", type=int, default=500, help="updates between redraws of the exploratory words (goal)")
 p.add_argument("--moa_message", choices=["replay", "logged", "original_goal"], default="replay",
-               help="Message for the action-prediction loss only. Logged uses the word heard at collection.")
+               help="Input for the action-prediction loss only. Logged uses the collection observation; required with post_all(_log).")
 p.add_argument("--ne", type=int, default=20, help="episodes collected per update (fewer = more updates per env step)")
 p.add_argument("--keep_moa_head", action="store_true", help="Keep MOA architecture at zero loss weight.")
 a = p.parse_args()
+all_message_methods = {"post_all", "post_all_log"}
+requested_methods = set(a.methods.split(","))
+if a.switch_at >= 0 and a.after:
+    requested_methods.add(a.after)
+if a.moa > 0 and requested_methods & all_message_methods and a.moa_message != "logged":
+    p.error("--moa with post_all or post_all_log requires --moa_message logged; "
+            "all-message TD has no single replay word for the recorded action")
 has_moa_head = a.moa > 0 or a.keep_moa_head
 K = a.k
 
@@ -253,6 +260,24 @@ def logged_moa_obs(replay_obs, heard, t):
     return replay_obs.at[:, start:start + K].set(jnp.where(t[:, None] > 0, heard, 0.0))
 
 
+def factual_moa_obs(pos, vel, heard, t):
+    """The recorded action was taken under the unmodified geometry and word."""
+    return jax.vmap(listener_obs)(pos, vel, jnp.where(t[:, None] > 0, heard, 0.0))
+
+
+def all_message_joint_counts(pair_table, z_idx, has_word):
+    """Effective (Z, reward goal, word) counts of an all-message TD batch.
+
+    Z is the empirical future hit (or no hit). Each post-receipt row trains the
+    full analytical pairing p(m)p(k|m); a pre-receipt row trains no word.
+    The product within a batch does not assume independence across windows.
+    """
+    goal_word = pair_table / pair_table.sum()
+    n_z = jnp.zeros(pair_table.shape[0] + 1, dtype=pair_table.dtype)
+    n_z = n_z.at[z_idx].add(has_word.astype(n_z.dtype))
+    return n_z[:, None, None] * goal_word[None, :, :]
+
+
 def reward(pos, goal):
     d2 = jnp.sum((pos[1] - pos[2 + goal]) ** 2)
     return -d2 if a.reward == "dense" else (d2 < a.radius ** 2).astype(jnp.float32)
@@ -359,6 +384,9 @@ def word_sensitive(params, pos0, vel0, rng):
 
 
 def make_train(code0, code1=None):
+    if a.moa > 0 and {code0, code1} & {CODE[name] for name in all_message_methods} and a.moa_message != "logged":
+        raise ValueError("all-message TD with action prediction requires the factual logged observation")
+
     def train(rng):
         rng, r0 = jax.random.split(rng)
         params = net.init(r0, jnp.zeros((1, OBS)))
@@ -658,7 +686,7 @@ def make_train(code0, code1=None):
                 if a.moa > 0:   # MOA: predict the listener's logged move from its observation
                     aux_obs = o0
                     if a.moa_message == "logged":
-                        aux_obs = logged_moa_obs(o0, buf["comm"][ei, t], t)
+                        aux_obs = factual_moa_obs(pos[ar, t], vel[ar, t], buf["comm"][ei, t], t)
                     elif a.moa_message == "original_goal":
                         # Current greedy word for the pre-relabel goal. Preserve the delivery delay.
                         clean = (jnp.where(FIXED_LATE[0], FMAP[g0], FMAP_E[g0]) if a.fixed_speaker >= 0
@@ -680,21 +708,31 @@ def make_train(code0, code1=None):
             opt = jax.tree.map(lambda x, y_: jnp.where(learn, x, y_), opt2, opt)
             tparams = jax.tree.map(lambda x, y_: jnp.where(it % TARGET_EVERY == 0, x, y_), params, tparams)
             # mutual-information counts for this window
-            pairs = cKM.at[goal, jnp.where(masked, K, msg)].add(1.0)   # masked messages are a separate symbol
-            if ALL:   # all-message replay trains every word on every sample, paired with goals as p(m) p(k|m)
-                pairs = jnp.where((code == 34) | (code == 35), cKM.at[:, :K].add(B * PJa / PJa.sum()), pairs)
+            z_idx = jnp.where(avail, ach, K)
+            m_idx = jnp.where(masked, K, msg)                         # masked messages are a separate symbol
+            pairs = cKM.at[goal, m_idx].add(1.0)
+            joint_pairs = cKMZ.at[z_idx, goal, m_idx].add(1.0)
+            if ALL:
+                is_all = (code == 34) | (code == 35)
+                joint_all = all_message_joint_counts(PJa, z_idx, t > 0)
+                pairs = jnp.where(is_all, cKM.at[:, :K].add(joint_all.sum(0)), pairs)
+                joint_pairs = jnp.where(is_all, cKMZ.at[:, :, :K].add(joint_all), joint_pairs)
             cKM = pairs
+            cKMZ = joint_pairs
             cGM = cGM.at[g0, m0].add(1.0)
             cZM = cZM.at[ach, m0].add(avail.astype(jnp.float32))
-            cKMZ = cKMZ.at[jnp.where(avail, ach, K), goal, jnp.where(masked, K, msg)].add(1.0)   # (achieved or none, reward goal, trained word)
             dZM = 0.999 * dZM + jnp.zeros((K, K)).at[ach, m0].add(avail.astype(jnp.float32))
             is_eval = it % (NU // NEVAL) == (NU // NEVAL) - 1
             ev = jax.lax.cond(is_eval, lambda: evaluate(params, r7, chan), lambda: jnp.zeros(5))
-            pz = cKMZ.sum((1, 2)) / jnp.maximum(cKMZ.sum(), 1.0)
-            cmi = jnp.sum(pz * jax.vmap(mutual_info)(cKMZ))
-            pa_ = pz[:K] / jnp.maximum(pz[:K].sum(), 1e-9)
-            hz = -jnp.sum(jnp.where(pa_ > 0, pa_ * jnp.log2(pa_ + 1e-12), 0.0))        # entropy of the achieved landmark                       # I(K;M | Z): what the trained word says about the reward goal beyond the listener's own outcome
-            mi = jnp.where(is_eval, jnp.stack([mutual_info(cGM), mutual_info(cKM), mutual_info(cZM), cmi, 1.0 - pz[K], hz]), 0.0)
+            # Conditional MI uses the same weighted population as the pairing
+            # diagnostic. Physical hit rates/entropy instead use every sampled row.
+            pz_pairs = cKMZ.sum((1, 2)) / jnp.maximum(cKMZ.sum(), 1.0)
+            cmi = jnp.sum(pz_pairs * jax.vmap(mutual_info)(cKMZ))
+            actual_hits = cZM.sum(1)
+            achieved_frac = actual_hits.sum() / jnp.maximum(cGM.sum(), 1.0)
+            pa_ = actual_hits / jnp.maximum(actual_hits.sum(), 1.0)
+            hz = -jnp.sum(jnp.where(pa_ > 0, pa_ * jnp.log2(pa_ + 1e-12), 0.0))
+            mi = jnp.where(is_eval, jnp.stack([mutual_info(cGM), mutual_info(cKM), mutual_info(cZM), cmi, achieved_frac, hz]), 0.0)
             snap = jnp.where(is_eval, jnp.stack([cGM, cKM[:, :K]]), 0.0)          # co-occurrence matrices of the window
             # arrival log (this update's replay batch): per landmark slot, [arrivals, arrivals that end the episode there,
             # arrivals in episodes whose original goal is that slot]
@@ -782,7 +820,11 @@ def word_share(x):
 
 if __name__ == "__main__":
     t0 = time.time()
-    res = {"args": vars(a), "methods": {}}
+    res = {"args": vars(a), "methods": {}, "replay_diagnostics": {
+        "post_all": "I(K;M), I(K;M|Z) and cooc use analytical p(m)p(k|m) per post-receipt replay row, joined to its empirical Z.",
+        "legacy": "Other replay rules keep their sampled training-pair diagnostic.",
+        "physical": "I(G;M), I(Z;M), achieved_frac and H(Z achieved) use the original replay rows at all timesteps.",
+    }}
     for m in a.methods.split(","):
         rngs = jax.random.split(jax.random.PRNGKey(a.seed), a.seeds)
         code1 = CODE[a.after] if a.switch_at >= 0 and a.after else None

@@ -55,7 +55,7 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Hindsight experience replay (HER) is a powerful approach to learning from sparse rewards by treating achieved goals as intended goals. However, in multi-agent settings where agents communicate to achieve shared goals, changing a goal can also change what should have been communicated. We show that relabeling goals without correcting the associated messages turns failures to follow messages into successful experiences, reinforcing the very behavior that caused the failure, resulting in listeners with performance similar to that of random guesses. We call this phenomenon the \textit{communication trap}. Through experiments, we were able to characterize the conditions under which this trap arises and propose canonical hindsight replay (CHR) as a solution. CHR is a modification of HER that replaces the current message with the speaker's noiseless message for the goal that the particular training sample is rewarded for. Across four communication tasks, CHR preserves the benefits of hindsight learning while enabling effective communication. We further introduce goal-grounded listener training (GLT) to address the remaining communication challenges with larger goal spaces. CHR with GLT stays effective as goals are added, reaching 99\%, 96\%, and 93\% success with eight, twelve, and sixteen goals on 32 held-out seeds.
+Hindsight experience replay (HER) is a powerful approach to learning from sparse rewards by treating achieved goals as intended goals. However, in multi-agent settings where agents communicate to achieve shared goals, changing a goal can also change what should have been communicated. We show that relabeling goals without correcting the associated messages turns failures to follow messages into successful experiences, reinforcing the very behavior that caused the failure, resulting in listeners with performance similar to that of random guesses. We call this phenomenon the \textit{communication trap}. Through experiments, we were able to characterize the conditions under which this trap arises and propose canonical hindsight replay (CHR) as a solution. CHR trains the listener on each message the deployed speaker can send, using rewards averaged over the goals that message can mean. Across four communication tasks, CHR preserves the benefits of hindsight learning while enabling effective communication. We further introduce goal-grounded listener training (GLT) to address the remaining communication challenges with larger goal spaces. The single-goal replay variant (CHR-1) with GLT stays effective as goals are added, reaching 99\%, 96\%, and 93\% success with eight, twelve, and sixteen goals on 32 held-out seeds.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -318,12 +318,12 @@ those $K$ vectors.
 \caption{Canonical hindsight replay: one listener update.}
 \label{alg:chr}
 \begin{algorithmic}
-\STATE Sample a transition $(s_t,a_t,s_{t+1})$ of a stored episode
+\STATE Sample $(s_t,a_t,s_{t+1},d_t)$, where $d_t$ is the terminal flag
 \FOR{each message $m$ the deployed speaker sends}
-\STATE Build $o^m_t$, $o^m_{t+1}$ with $m$ in the message slot
-\STATE $y(m)\gets\sum_k p(k\mid m)\,r(s_{t+1},k)+\gamma\max_{a'}Q^-_\ell(o^m_{t+1},a')$
+\STATE Build $o^m_{t+1}$ with $m$ in the message slot; build $o^m_t$ with $m$ only if already heard
+\STATE $y(m)\gets\sum_k p(k\mid m)\,r(s_{t+1},k)+\gamma(1-d_t)\max_{a'}Q^-_\ell(o^m_{t+1},a')$
 \IF{the message has not been heard at $t$}
-\STATE $y(m)\gets\sum_k p(k)\,r(s_{t+1},k)+\gamma\sum_{m'}p(m')\max_{a'}Q^-_\ell(o^{m'}_{t+1},a')$
+\STATE $y(m)\gets\sum_k p(k)\,r(s_{t+1},k)+\gamma(1-d_t)\sum_{m'}p(m')\max_{a'}Q^-_\ell(o^{m'}_{t+1},a')$
 \ENDIF
 \ENDFOR
 \STATE TD update on $\sum_m p(m)\big(Q_\ell(o^m_t,a_t)-y(m)\big)^2$
@@ -331,13 +331,14 @@ those $K$ vectors.
 \end{algorithm}
 
 \begin{proposition}[Canonical replay]\label{prop:chr}
-Assume cheap talk, that the next state depends only on the current state and the listener's action, that the goal is
-independent of the listener's observation given the message, and that the speaker is fixed during the listener's
-update. Consider temporal-difference evaluation of a fixed listener policy $\pi$ under CHR on any replay distribution of
-transitions. Then, for every speaker reliability and listener behaviour:
-(i) the fixed point is $Q_\ell(o,m,a)=\sum_k p(k\mid m)\,Q^\pi_k(o,a)$ for every replayed observation and every message
-the deployed speaker sends, the listener's value at deployment, and the targets pair messages with goals as the
-deployed speaker does, so $\MI_{\text{train}}(K;M)$ is the deployed channel's $\MI(G;M)$;
+Assume cheap talk, a fixed speaker and an episode-constant message. The listener's state after receipt is
+Markov, and the message is sufficient for its belief about the hidden goal. Assume the physical transition kernel given
+state and action is goal-independent, and replay preserves that conditional kernel. Consider exact temporal-difference
+evaluation of a fixed policy $\pi$, with replay coverage of the state--action pairs whose values are claimed. Then:
+(i) after receipt, the fixed point is $Q^\pi_\ell(o,m,a)=\sum_k p(k\mid m)\,Q^\pi_k(o,m,a)$, the listener's
+deployment value. Each $Q^\pi_k$ evaluates the same continuation policy using reward for goal $k$; it does not optimize
+a separate goal-informed policy. The target pairing is the deployed joint distribution by construction, so
+$\MI_{\text{train}}(K;M)$ is the deployed channel's $\MI(G;M)$ for a fixed speaker;
 (ii) in the setting of \cref{prop:lockin}, replay prefers committing to $n$ over $j$ after $m_j$ if and only if
 $d_j(o)-d_n(o)\ge\log\big(1+qK/(1-q)\big)/\log(1/\gamma)$, the comparison of a listener that knows the speaker's
 channel, which never holds with a noiseless speaker; and
@@ -347,11 +348,11 @@ updated for every goal on every transition.
 \end{proposition}
 
 \begin{proof}
-(i) Under the assumptions $s_{t+1}$ given $(s_t,a_t)$ follows the environment's transition law whatever message is
-written into the observation and whatever goal the sample was stored with, so the expected target for $(o,m,a)$ is
+(i) The conditional replay-kernel assumption ensures that $s_{t+1}$ given $(s_t,a_t)$ follows the deployment
+physical transition law when a message is written into the observation. The expected target after receipt is
 $\sum_k p(k\mid m)\,\mathbb{E}[r(s_{t+1},k)\mid s_t,a_t]+\gamma\,\mathbb{E}[V^\pi(o^m_{t+1})\mid s_t,a_t]$. This is the
 Bellman equation of the deployed listener, whose belief about the goal after hearing $m$ is $p(\cdot\mid m)$ and stays
-so, since nothing else it observes depends on the goal; its solution is $\sum_k p(k\mid m)Q^\pi_k(o,a)$. The replay
+so under the sufficiency assumption; its solution is $\sum_k p(k\mid m)Q^\pi_k(o,m,a)$. The replay
 distribution determines which $(o,m,a)$ are updated and how often, not their targets. Message $m$ enters with weight
 $p(m)$ and goal $k$ within it with weight $p(k\mid m)$, the deployed joint law. (ii) Committing to $\ell$ after $m_j$ has
 value $\sum_k p(k\mid m_j)V_k(o,\ell)=c\,p(\ell\mid m_j)\gamma^{d_\ell(o)}$ by (i); with the channel of \cref{prop:lockin},
@@ -398,23 +399,23 @@ goal-dependent turn must be redrawn (\cref{app:dialogue}).
 \addplot[chrpurple, line width=1.1pt, mark=*, mark options={solid, draw=white, fill=chrpurple, line width=0.4pt}] coordinates {(8,0.590) +- (0,0.036) (12,0.544) +- (0,0.024) (16,0.008) +- (0,0.001)};
 \addplot[guidedochre, line width=1.1pt, mark=square*, mark options={solid, draw=white, fill=guidedochre, line width=0.4pt}] coordinates {(8,0.841) +- (0,0.016) (12,0.718) +- (0,0.016) (16,0.028) +- (0,0.016)};
 \addplot[selectedred, line width=1.1pt, mark=triangle*, mark options={solid, draw=white, fill=selectedred, line width=0.4pt}] coordinates {(8,0.992) +- (0,0.005) (12,0.958) +- (0,0.017) (16,0.930) +- (0,0.012)};
-\node[font=\scriptsize, anchor=west] at (axis cs:7.0,0.36) {CHR};
+\node[font=\scriptsize, anchor=west] at (axis cs:7.0,0.36) {CHR-1};
 \node[font=\scriptsize, align=left, anchor=west] at (axis cs:13.3,0.5) {+ sup.,\\expl.};
 \end{axis}
 \begin{axis}[at={(goals.south east)}, anchor=south west, xshift=0.3cm, width=0.6\columnwidth, height=2.9cm, xmin=0.5, xmax=4.5, ymin=-0.03, ymax=1.06, xtick={1,2,3,4}, xticklabels={Ref.,Door,Dlg-3,Dlg-8}, ytick={0,0.25,0.5,0.75,1}, yticklabels={}, xlabel={other tasks}, axis lines=left, axis line style={-}, tick align=outside, ymajorgrids, grid style={black!10}, tick label style={font=\scriptsize}, label style={font=\footnotesize}, mark size=1.9pt, error bars/y dir=both, error bars/y explicit, error bars/error bar style={line width=0.5pt}]
-\addplot[black!35, line width=0.6pt, forget plot] coordinates {(1,0.214) (1,0.988)};
+\addplot[black!35, line width=0.6pt, forget plot] coordinates {(1,0.214) (1,0.980)};
 \addplot[black!35, line width=0.6pt, forget plot] coordinates {(2,0.317) (2,0.992)};
 \addplot[black!35, line width=0.6pt, forget plot] coordinates {(3,0.509) (3,1.000)};
 \addplot[black!35, line width=0.6pt, forget plot] coordinates {(4,0.145) (4,0.270)};
 \addplot[chrpurple, only marks, mark=*, mark options={solid, draw=white, fill=chrpurple, line width=0.4pt}] coordinates {(1,0.214) +- (0,0.023) (2,0.317) +- (0,0.020) (3,0.509) +- (0,0.027) (4,0.145) +- (0,0.005)};
-\addplot[selectedred, only marks, mark=triangle*, mark options={solid, draw=white, fill=selectedred, line width=0.4pt}] coordinates {(1,0.988) +- (0,0.004) (2,0.992) +- (0,0.002) (3,1.000) +- (0,0) (4,0.270) +- (0,0.008)};
+\addplot[selectedred, only marks, mark=triangle*, mark options={solid, draw=white, fill=selectedred, line width=0.4pt}] coordinates {(1,0.980) +- (0,0.013) (2,0.992) +- (0,0.002) (3,1.000) +- (0,0) (4,0.270) +- (0,0.008)};
 \end{axis}
 \end{tikzpicture}
-\caption{Success on 32 new seeds. Left: attention listener with 8 to 16 goals under CHR (circles), CHR with only the supervision and exploration of \ours{} (squares), and CHR with \ours{} (triangles). Right: CHR and CHR with \ours{} on reference, hold the door, and dialogue with 3 and 8 goals.}
+\caption{Success on 32 new seeds. Left: attention listener under CHR-1 (circles), CHR-1 with supervision and exploration (squares), and CHR-1 with \ours{} (triangles). Right: each task's original baseline and task-specific augmented recipe; these are not matched comparisons of replay rules. Reference uses the original-goal supervision recipe (\cref{tab:glttasks}).}
 \label{fig:glt}
 \end{figure}
 
-CHR sets the replayed message, not which transitions are collected or what the listener minimizes. Under the usual choices the listener does not arrive, goals share a word, or training collapses as goals are added (\cref{sec:gltexperiments}). Goal-grounded listener training (\ours) changes both and trains with CHR from the first step (\cref{fig:glt}). With $k$ the replayed goal and $y_g$ the TD target under goal $g$ and its canonical word $c(g)$, the usual loss is $(Q(s,c(k),a)-y_k)^2$; \ours{} minimizes
+Under CHR-1 the listener does not always arrive, goals can share a word, and training can collapse as goals are added (\cref{sec:gltexperiments}). Goal-grounded listener training (\ours) changes data collection and the loss, and the landmark experiments use CHR-1 from the first step (\cref{fig:glt}). With $k$ the replayed goal and $y_g$ the TD target under goal $g$ and its canonical word $c(g)$, the usual loss is $(Q(s,c(k),a)-y_k)^2$; \ours{} minimizes
 \begin{equation}\label{eq:glt}
 \begin{aligned}
 \mathcal L_{\mathrm{\ours}}={}&2h\big(Q(s,c(k),a)-\bar y_k\big)\\
@@ -430,7 +431,7 @@ where $h$ is the Huber function, $\bar y_g$ is $y_g$ clipped to $[0,1/(1-\gamma)
 
 \textbf{Bounded targets.} With sixteen goals the speaker settles on one word and the listener stops moving in 89\% of episodes. The Huber loss and clipped targets keep training alive.
 
-\textbf{Every word.} The middle term trains the recorded transition under every goal's word with that goal's reward, the all-goal update of CHR (\cref{sec:method}) for a one-to-one code.
+\textbf{Every goal's word.} The middle term trains the recorded action under each goal's current word and reward. If goals share a word, they share a Q input but contribute separate Huber targets; this is not the posterior-reward update of \cref{sec:method}. Unused words receive no direct TD term.
 
 \textbf{Unused words.} With twelve goals the speaker uses 9.4 words and 43\% of episodes end at another landmark. A logged word that no goal owns is taken to name a goal that shares its word; the listener then heads there when the speaker tries that word, and the speaker adopts it.
 
@@ -452,8 +453,8 @@ rules (HER's default of four future goals per transition) and results are means 
 \subsection{The trap in practice}\label{sec:watch}
 
 \Cref{fig:mechanism} tracks the information quantities and message use over training on discrete \SL{} with sparse
-reward. The speaker's channel $\MI(G;M)$ reaches 1.34 bits early and is the same under every rule, so the speaker is not
-what fails. Under standard relabeling the replay information $\MI(K;M)$ starts near the speaker's value and drains to
+reward. The logged speaker channel $\MI(G;M)$ reaches about 1.34 bits across the plotted rules after the early
+exploration period. Similar channel information does not guarantee identical learned codes. Under standard relabeling the replay information $\MI(K;M)$ starts near the speaker's value and drains to
 0.17 bits as the listener learns to reach landmarks, which is when on-target relabeling starts to apply to most samples.
 $\MI(Z;M)$ and message use stay at zero. Without relabeling the replay keeps its 1.34 bits and the listener
 eventually listens ($\MI(Z;M)$ of 0.29 bits, message use 0.169; this figure uses the $K$-goal runner, \cref{app:extra}).
@@ -464,10 +465,9 @@ in three; its standard error of 0.008 shows the same message-blind policy being 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.93\textwidth]{figures/mechanism.pdf}
-\caption{The trap over training (discrete \SL{}, sparse reward, $\rho=0.8$, mean and standard error over 32 seeds). The speaker's channel $\MI(G;M)$ is identical across rules. Standard relabeling drains the information in the listener's
-replay $\MI(K;M)$, and the listener's outcomes never come to depend on the message. Under CHR, replay carries
-$\MI(K;M)=\log_2 3=1.58$ bits from the second evaluation window on (5\% of training, once the speaker's code is
-one-to-one), as \cref{prop:chr}(iii) states. \TODO{regenerate with the current CHR; this panel was produced with CHR-1.}}
+\caption{The trap over training (discrete \SL{}, sparse reward, 32 seeds; standard relabeling uses $\rho=0.8$).
+$I(K;M)$ for all-message CHR is computed from its imposed target pairing, not an independent measurement of
+grounding. The behavioral checks are outcome information and the change in success when messages are shuffled.}
 \label{fig:mechanism}
 \end{figure*}
 
@@ -578,13 +578,18 @@ With three goals, switching a shared MLP to CHR-1 after standard HER recovers on
 \paragraph{Shared words and dense rewards.}\label{sec:extendedchecks}
 At $K=8$, six CHR-1 attention listeners had a word shared by two goals. With the word fixed and landmark positions swapped, all six favored the candidate with a shorter travel time (0.723 versus 0.077), the choice a listener that knows the posterior would make. With dense rewards, CHR-1 improved on TCHR in discrete \SL{} and reference; the difference was small in continuous \SL{}; dialogue is in \cref{app:extendedchecks}.
 
-\subsection{CHR with \ours{}}\label{sec:gltexperiments}
+\subsection{Single-goal replay with \ours{}}\label{sec:gltexperiments}
 
-\TODO{the \ours{} runs and their CHR baselines use the replayed-goal term of \cref{eq:glt}, i.e.\ CHR-1 plus \ours's every-word term; relabel the baseline rows CHR-1 or rerun them with CHR.}
+\paragraph{Goal count.}\label{sec:goalauxresults} On 32 held-out seeds, the CHR-1 baseline reaches 0.59, 0.54 and
+0.01 success with 8, 12 and 16 goals; supervision and exploration reach 0.84, 0.72 and 0.03; and CHR-1 with \ours{}
+reaches 0.99, 0.96 and 0.93 (\cref{fig:glt}). The last recipe uses 12.0 of 12 and 15.8 of 16 words, against 9.4 and 1.3
+under CHR-1 (\cref{tab:gltgoals}). We have not run a matched all-message CHR baseline for this comparison.
 
-\paragraph{Goal count.}\label{sec:goalauxresults} On 32 held-out seeds CHR reaches 0.59, 0.54 and 0.01 success with 8, 12 and 16 goals, supervision and exploration 0.84, 0.72 and 0.03, and \ours{} 0.99, 0.96 and 0.93 (\cref{fig:glt}). Its speaker uses 12.0 of 12 and 15.8 of 16 words, against 9.4 and 1.3 under CHR (\cref{tab:gltgoals}).
-
-\paragraph{Other tasks.} On 32 new seeds \ours{} raises CHR from 0.214 to 0.988 on reference and from 0.317 to 0.992 on hold the door. The navigator carries this gain, and the replay rule still matters: with these additions standard relabeling (0.68 and 0.65) stays below no relabeling (0.92 and 0.94) and CHR is highest (\cref{tab:glttasks}). In three-turn dialogue (original-goal supervision) it takes the listener to the protocol's optimum with three goals (0.51 to 1.00) and with eight goals and a truthful speaker (0.24 to 0.50); with a learned speaker it is limited by the speaker's code (0.15 to 0.27).
+\paragraph{Other tasks.} Collection with a scripted navigator accounts for most of the gain in reference and hold
+the door. Under matched additions, single-goal canonical replay reaches 0.980 on reference (versus 0.957 for TCHR,
+0.918 for no relabeling and 0.682 for standard relabeling) and 0.981 on hold the door (versus 0.961, 0.941 and 0.647).
+The reference comparison against TCHR remains inconclusive at this seed count. Dialogue uses a sampled full-regeneration
+baseline with task-specific additions rather than the same landmark GLT recipe (\cref{tab:glttasks,app:dialogue}).
 
 \section{Limitations and outlook}\label{sec:limits}
 
@@ -877,17 +882,13 @@ word for each goal under exponentially decaying counts (decay 0.99 per update), 
 leads the runner-up by at least a fifth of the counts; for continuous messages it uses a running per-goal median (step
 0.01), which, unlike the mean, clipped exploration noise does not bias. CHR-1-log matches CHR-1 with the MLP listener and reaches 0.88 against 0.85 with the attention listener at $K=3$. With the learned speaker at $K=8$, CHR-1-log trails CHR-1 in every run (pooled success 0.61 and 0.65), consistent with replay estimates lagging a changing speaker. With continuous messages, a running median matches CHR-1's final success (0.99). A running mean reaches 0.98 and scores lower in every run. Borrowing a single logged message retains the speaker's noise and performs close to TCHR.
 
-\paragraph{Combining with a model of other agents.} Losses that change the listener rather than its replay can be added
-to any rule. We give the attention listener the model-of-other-agents head of \citet{jaques2019social}, a separate layer
-on the listener's features trained to predict the listener's logged move (weight 1; learned speaker, three runs of 32
-seeds). It raises CHR-1 from 0.65 to 0.89 at $K=8$ and from 0.85 to 0.96 at $K=3$, and CHR-1-log from 0.61 to 0.85 and from
-0.88 to 0.97, in every run. Where replay pairs messages with the wrong goals it does not help: without relabeling it
-lowers success from 0.40 to 0.13 at $K=8$ and from 0.82 to 0.37 at $K=3$, the level of a listener that ignores messages,
-and standard relabeling stays at that level; TCHR gains at $K=8$ (0.37 to 0.79) but loses at $K=3$ (0.81 to 0.73).
-Predicting one's own moves strengthens whatever those moves depend on. The speaker's influence reward of
-\citeauthor{jaques2019social}, computed from this head, added nothing in an eight-seed screen, and in the
-multilayer-perceptron listener, where the head shares every layer with the speaker and the Q-values, it prevented
-learning.
+\paragraph{Auxiliary action prediction.} Inspired by \citet{jaques2019social}, we add a head that predicts the
+listener's own recorded move, including exploration, from its attention features. This is an auxiliary prediction
+loss, not a model of another agent in the experiments without an influence reward. Archived comparisons show that its
+effect depends strongly on the replay rule; the drop without relabeling does not establish a mechanism. In the
+matched-build CHR-1 comparison at $K=8$, conditioning the head on the replay goal's current word reaches 0.884 versus
+0.662 using the logged word (32 paired seeds). The original-goal current-word arm spans a different trainer build.
+These results do not test auxiliary action prediction under the all-message rule.
 
 \paragraph{Out of scope.} Listeners that are given the goal label during training change the architecture and use
 information the listener never has at test time; they are not replay rules and we do not compare against them.
@@ -1026,8 +1027,8 @@ Our VDN-FF reimplementation & $-70.4\pm0.7$ & --\\
 mean. Each panel shows what the listener's replay says each message means: $p(K\mid M)$, the probability of each reward goal given
 the message, in the samples the listener trains on (speaker--listener, three goals, $\rho=0.8$, 32 seeds, messages
 aligned to the goals they name). Under standard relabeling the mapping is sharp a quarter of the way through training
-and blurred by the end. With CHR it is exact throughout.
-\TODO{regenerate with the current CHR; this panel was produced with its single-goal form.}}
+and blurred by the end. The CHR panels display the goal--message pairing used to construct the all-message targets,
+not a measurement of how the listener interprets them.}
 \label{fig:dictionary}
 \end{figure*}
 
@@ -1274,7 +1275,7 @@ Round 18 & 0.470 & 0.063 & 0.473 & 0.308 & 0.012 \\
 
 \section{Goal-grounded listener training}\label{app:glt}
 
-\paragraph{Parts.} \ours{} is trained together with CHR from the first step: CHR sets the replayed message, and the five parts of \ours{} set how episodes are collected and what the listener minimizes. Write $h$ for the Huber function with threshold 1, $Y_g$ for the target of \cref{app:goalauxdetails} under goal $g$ clipped to $[0,1/(1-\gamma)]=[0,10]$, and $k$ for the replayed goal. The listener minimizes $2h(Q(s,c(k),a)-Y_k)+2\mathcal L_{\mathrm{word}}+0.6\mathcal L_{\mathrm{sup}}$ next to the speaker's losses, on data in which the navigator steers one episode in ten.
+\paragraph{Parts.} The landmark experiments train \ours{} with CHR-1 from the first step: CHR-1 sets the replayed message, and the five parts of \ours{} set how episodes are collected and what the listener minimizes. Write $h$ for the Huber function with threshold 1, $Y_g$ for the target of \cref{app:goalauxdetails} under goal $g$ clipped to $[0,1/(1-\gamma)]=[0,10]$, and $k$ for the replayed goal. The listener minimizes $2h(Q(s,c(k),a)-Y_k)+2\mathcal L_{\mathrm{word}}+0.6\mathcal L_{\mathrm{sup}}$ next to the speaker's losses, on data in which the navigator steers one episode in ten.
 
 \emph{Supervision.} Let $n(m)$ be the goal that a word $m$ names: the lowest-index goal whose canonical word is $m$. $\mathcal L_{\mathrm{sup}}$ is the squared error of the displacement head of \cref{app:goalauxdetails} against the offset to the landmark of $n(m)$ for the logged word $m$, on steps after the first. The target is what the word means under the speaker's current code, not the goal of the episode in which it was sent; the two differ when the word was exploratory or the code has changed since. There is no goal-classification term.
 
@@ -1298,10 +1299,10 @@ Landmark positions and the speaker's code enter only these terms, and no term te
 \toprule
 {} & $K=8$ & $K=12$ & $K=16$\\
 \midrule
-CHR & $0.590\pm0.036$ & $0.544\pm0.024$ & $0.008\pm0.001$\\
-CHR + supervision + exploration & $0.841\pm0.016$ & $0.718\pm0.016$ & $0.028\pm0.016$\\
-CHR + supervision + exploration + clipped targets & $0.827\pm0.017$ & $0.704\pm0.019$ & $0.336\pm0.025$\\
-CHR + \ours{} & $0.992\pm0.005$ & $0.958\pm0.017$ & $0.930\pm0.012$\\
+CHR-1 & $0.590\pm0.036$ & $0.544\pm0.024$ & $0.008\pm0.001$\\
+CHR-1 + supervision + exploration & $0.841\pm0.016$ & $0.718\pm0.016$ & $0.028\pm0.016$\\
+CHR-1 + supervision + exploration + clipped targets & $0.827\pm0.017$ & $0.704\pm0.019$ & $0.336\pm0.025$\\
+CHR-1 + \ours{} & $0.992\pm0.005$ & $0.958\pm0.017$ & $0.930\pm0.012$\\
 \ours{} with original-goal supervision & $0.964\pm0.011$ & $0.919\pm0.012$ & $0.793\pm0.054$\\
 \ours{} with TD on owner goals only & $0.995\pm0.004$ & $0.998\pm0.002$ & $0.893\pm0.033$\\
 With a scripted-move teacher & $1.000\pm0.000$ & $1.000\pm0.000$ & $0.996\pm0.002$\\
@@ -1312,18 +1313,21 @@ With a scripted-move teacher & $1.000\pm0.000$ & $1.000\pm0.000$ & $0.996\pm0.00
 \paragraph{Other tasks.} \Cref{tab:glttasks} gives reference and hold the door with the learners of \cref{tab:main} on 32 new seeds. With CHR and the usual listener training the listener ends away from every landmark in 55\% of reference episodes and 74\% of hold-the-door episodes, while every speaker uses three distinct words and, in hold the door, holds the right door in over 99\% of the steps the listener spends on the goal. The navigator alone gives most of the gain; the other parts without it (with original-goal supervision) leave reference at 0.26 and hold the door at 0.16 (eight seeds). With the navigator, CHR exceeds no relabeling by 0.040 on hold the door (paired standard error 0.009).
 
 \begin{table}[h]
-\caption{Sparse-reward success with listener training on 32 new seeds (mean $\pm$ standard error, one run each). The replay-rule rows use \ours{} with original-goal supervision on reference and the navigator alone on hold the door. The navigator steers 30\% of training episodes, and 10\% within \ours{}.}
+\caption{Sparse-reward success on 32 new seeds (mean $\pm$ standard error). For a matched replay comparison, use
+the original-goal \ours{} recipe for reference (CHR-1 reaches 0.980) and navigator-only at 30\% for hold the door
+(CHR-1 reaches 0.981). The archived 0.988 reference decoder result predates masking unassigned surplus words; it
+does not measure the corrected decoder.}
 \label{tab:glttasks}
 \centering\small
 \begin{tabular}{lcc}
 \toprule
  & Reference & Hold the door\\
  \midrule
- CHR & $0.214\pm0.023$ & $0.317\pm0.020$\\
- CHR + navigator & $0.815\pm0.025$ & $0.981\pm0.002$\\
- CHR + original-goal supervision + navigator & $0.937\pm0.005$ & $0.994\pm0.001$\\
- CHR + \ours{} & $0.988\pm0.004$ & $0.992\pm0.002$\\
- CHR + \ours{} with original-goal supervision & $0.980\pm0.013$ & $0.995\pm0.002$\\
+ CHR-1 & $0.214\pm0.023$ & $0.317\pm0.020$\\
+ CHR-1 + navigator & $0.815\pm0.025$ & $0.981\pm0.002$\\
+ CHR-1 + original-goal supervision + navigator & $0.937\pm0.005$ & $0.994\pm0.001$\\
+ CHR-1 + \ours{} (archived) & $0.988\pm0.004$ & $0.992\pm0.002$\\
+ CHR-1 + \ours{} with original-goal supervision & $0.980\pm0.013$ & $0.995\pm0.002$\\
 \midrule
 TCHR, same additions & $0.957\pm0.016$ & $0.961\pm0.005$\\
 No relabeling, same additions & $0.918\pm0.025$ & $0.941\pm0.009$\\
@@ -1332,7 +1336,15 @@ Standard relabeling, same additions & $0.682\pm0.046$ & $0.647\pm0.028$\\
 \end{tabular}
 \end{table}
 
-\paragraph{Dialogue.} In three-turn dialogue (\cref{app:dialogue}; full regeneration, attention listener, 32 new seeds) the parts that apply are original-goal supervision, the navigator, bounded targets and TD under the regenerated dialogue of every goal. No goal has a fixed word there, so the unused-word part has no analogue. With three goals success rises from $0.509\pm0.027$ to $1.000$ with the learned speaker and from $0.657\pm0.036$ to $1.000$ with the truthful one. With eight goals it rises from $0.145\pm0.005$ to $0.270\pm0.008$ with the learned speaker, whose turns carry 1.05 of the 3 bits that name a goal (a ceiling near $2^{1.05}/8=0.26$), and from $0.244\pm0.019$ to $0.500\pm0.004$ with the truthful speaker, where 0.5 is the optimum of the protocol. Supervision and the navigator alone give $0.248\pm0.005$ and $0.493\pm0.004$. The parts complete the listener's side; the speaker's code is the remaining limit.
+\paragraph{Dialogue.} In three-turn dialogue (\cref{app:dialogue}; sampled full regeneration, attention listener,
+32 new seeds), the additions are original-goal supervision, a 30\% navigator, bounded targets and TD under
+regenerated dialogues for every goal. With three goals, success rises from $0.509\pm0.027$ to $1.000$ with the learned
+speaker, and from $0.657\pm0.036$ to $1.000$ with the truthful speaker. With eight goals it rises from $0.145\pm0.005$ to
+$0.270\pm0.008$ with the learned speaker and from $0.244\pm0.019$ to $0.500\pm0.004$ with the truthful speaker.
+Marginal speaker-turn mutual information is not an accuracy bound. A protocol's single-goal decoding limit can
+instead be computed by grouping each layout's goals by the transcript available to the listener and summing the
+largest goal probability per transcript. This is distinct from physical success, which permits overlapping reward
+regions. The learned protocol's decoding limit was not measured.
 
 \section{Multi-turn dialogue}\label{app:dialogue}
 
