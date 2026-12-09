@@ -1,0 +1,12 @@
+### door s0
+none        success(joint act) 0.271 ± 0.023 | joint steps 3.46 | listener reached goal 0.278 | msg-use 0.145 ± 0.015 | train joint-act any/true 0.117/0.089 | AUC 0.082 (117s)
+naive       success(joint act) 0.318 ± 0.019 | joint steps 4.12 | listener reached goal 0.320 | msg-use 0.051 ± 0.011 | train joint-act any/true 0.187/0.105 | AUC 0.096 (183s)
+consistent  success(joint act) 0.430 ± 0.021 | joint steps 5.69 | listener reached goal 0.432 | msg-use 0.222 ± 0.017 | train joint-act any/true 0.202/0.164 | AUC 0.154 (254s)
+chr         success(joint act) 0.416 ± 0.024 | joint steps 5.51 | listener reached goal 0.418 | msg-use 0.235 ± 0.016 | train joint-act any/true 0.190/0.159 | AUC 0.150 (316s)
+post_all    success(joint act) 0.657 ± 0.025 | joint steps 9.06 | listener reached goal 0.659 | msg-use 0.397 ± 0.017 | train joint-act any/true 0.322/0.293 | AUC 0.282 (410s)
+### door s1
+none        success(joint act) 0.314 ± 0.017 | joint steps 4.14 | listener reached goal 0.322 | msg-use 0.171 ± 0.011 | train joint-act any/true 0.131/0.102 | AUC 0.093 (144s)
+naive       success(joint act) 0.345 ± 0.013 | joint steps 4.62 | listener reached goal 0.347 | msg-use 0.051 ± 0.010 | train joint-act any/true 0.230/0.126 | AUC 0.116 (264s)
+consistent  success(joint act) 0.386 ± 0.016 | joint steps 5.25 | listener reached goal 0.388 | msg-use 0.181 ± 0.013 | train joint-act any/true 0.200/0.158 | AUC 0.149 (441s)
+chr         success(joint act) 0.421 ± 0.017 | joint steps 5.51 | listener reached goal 0.422 | msg-use 0.239 ± 0.012 | train joint-act any/true 0.200/0.169 | AUC 0.159 (583s)
+post_all    success(joint act) 0.567 ± 0.027 | joint steps 7.72 | listener reached goal 0.569 | msg-use 0.335 ± 0.018 | train joint-act any/true 0.294/0.263 | AUC 0.253 (701s)

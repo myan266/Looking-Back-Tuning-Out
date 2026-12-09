@@ -1,0 +1,4 @@
+smodel_rel  return  -12.69 ± 0.27 | success 0.985 ± 0.009 | msg-use: return gap  33.56 ± 0.43, success gap 0.657 | msg spread 1.38 | AUC -18.37 (192s)
+smodel_rel  return  -13.04 ± 0.17 | success 0.993 ± 0.002 | msg-use: return gap  33.42 ± 0.65, success gap 0.650 | msg spread 1.39 | AUC -16.90 (255s)
+smodel_rel  return  -13.04 ± 0.30 | success 0.993 ± 0.003 | msg-use: return gap  32.54 ± 0.31, success gap 0.651 | msg spread 1.39 | AUC -17.82 (320s)
+APP_contlog_DONE

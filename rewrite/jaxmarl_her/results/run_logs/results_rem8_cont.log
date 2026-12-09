@@ -1,0 +1,13 @@
+### cont s1
+none        return  -18.56 ± 5.48 | success 0.936 ± 0.037 | msg-use: return gap  32.41 ± 1.06, success gap 0.608 | msg spread 1.35 | AUC -25.40 (256s)
+naive       return  -47.06 ± 0.50 | success 0.335 ± 0.006 | msg-use: return gap   0.00 ± 0.01, success gap -0.000 | msg spread 1.40 | AUC -47.50 (412s)
+consistent  return  -12.59 ± 0.19 | success 0.992 ± 0.001 | msg-use: return gap  33.67 ± 0.63, success gap 0.649 | msg spread 1.38 | AUC -19.02 (547s)
+canon_rel   return  -13.13 ± 0.33 | success 0.990 ± 0.002 | msg-use: return gap  33.60 ± 0.59, success gap 0.649 | msg spread 1.39 | AUC -17.10 (625s)
+post_all    return  -12.50 ± 0.24 | success 0.995 ± 0.002 | msg-use: return gap  33.94 ± 0.52, success gap 0.649 | msg spread 1.39 | AUC -16.72 (712s)
+### cont s2
+none        return  -18.35 ± 3.72 | success 0.867 ± 0.082 | msg-use: return gap  28.43 ± 2.87, success gap 0.568 | msg spread 1.39 | AUC -42.21 (62s)
+naive       return  -45.15 ± 1.04 | success 0.340 ± 0.010 | msg-use: return gap   0.01 ± 0.02, success gap 0.000 | msg spread 1.36 | AUC -51.05 (102s)
+consistent  return  -12.65 ± 0.21 | success 0.989 ± 0.004 | msg-use: return gap  32.55 ± 0.34, success gap 0.646 | msg spread 1.39 | AUC -19.30 (143s)
+canon_rel   return  -13.09 ± 0.34 | success 0.992 ± 0.003 | msg-use: return gap  32.59 ± 0.29, success gap 0.648 | msg spread 1.39 | AUC -17.23 (184s)
+post_all    return  -17.21 ± 3.76 | success 0.850 ± 0.108 | msg-use: return gap  29.57 ± 2.31, success gap 0.554 | msg spread 1.39 | AUC -38.18 (256s)
+REMAINING_cont_DONE

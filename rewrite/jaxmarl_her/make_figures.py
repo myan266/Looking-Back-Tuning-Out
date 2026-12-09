@@ -212,9 +212,10 @@ def tex_table(rows):
 
 
 def ablation_table():
-    specs = [("S_sl_sparse_r0.8.json", 1, 3, "grounded + PS"),
-             ("S_abl_sl_sparse_nops.json", 1, 3, "grounded, no PS"),
-             ("S_abl_sl_sparse_td.json", 1, 3, "TD (JaxMARL)")]
+    """Speaker ablation with matched agents (separate MLPs, eps-greedy, K=3, 8 seeds): with and without positive
+    signalling (results/matched_app/rules_s0.json, results/matched_trap/abl_nops.json)."""
+    specs = [("matched_app/rules_s0.json", 1, 3, "grounded + PS"),
+             ("matched_trap/abl_nops.json", 1, 3, "grounded, no PS")]
     lines = []
     for f, c, s, t in specs:
         res = load(f)

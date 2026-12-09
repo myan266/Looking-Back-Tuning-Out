@@ -58,11 +58,12 @@ for lab, c in CFG.items():
             summ[lab][m]["gap_vs_tchr"] = [a - b for a, b in zip(summ[lab][m]["runs"], t)]
     main = ["none", "naive", "consistent", "canon_rho0", "canon", "smodel"]
     best = max([k for k in main if k in summ[lab]], key=lambda k: summ[lab][k]["pooled"])
-    bestf = max(summ[lab], key=lambda k: summ[lab][k]["pooled"])
+    FULL = ["none", "naive", "consistent", "borrow_gate", "canon_rel", "smodel_rel"]   # relabeled-only CHR and CHR-log
+    bestf = max([k for k in FULL if k in summ[lab]], key=lambda k: summ[lab][k]["pooled"])
     cellf = lambda k: "--" if k not in summ[lab] else ((r"\textbf{%.2f}" if k == bestf else "%.2f") % summ[lab][k]["pooled"]
                                                        + " (%.2f)%s" % (np.mean(summ[lab][k]["auc"]),
                                                                         "$^1$" if len(summ[lab][k]["runs"]) == 1 else ""))
-    rows_full.append(lab + " & " + " & ".join(cellf(m) for m, _ in RULES if m != "canon_rho0") + r"\\")
+    rows_full.append(lab + " & " + " & ".join(cellf(m) for m in FULL) + r"\\")
     cell = lambda k: "--" if k not in summ[lab] else ((r"\textbf{%.2f}" if k == best else "%.2f") % summ[lab][k]["pooled"]
                                                       + " (%.2f)%s" % (np.mean(summ[lab][k]["auc"]),
                                                                        "$^1$" if len(summ[lab][k]["runs"]) == 1 else ""))

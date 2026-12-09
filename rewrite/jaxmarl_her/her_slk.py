@@ -176,7 +176,7 @@ DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2, max(K, 5)
 ACT_OUT = ACT + (5 if has_moa_head else 0)                # MOA head: outputs ACT..ACT+4
 CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
-        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "borrow": 14, "borrow_gate": 16, "canon": 20, "canon_rel": 21, "smodel": 24, "smodel_rel": 25, "csr": 26, "csr_canon": 27, "chr_csr": 28, "tchr_csr": 29, "chr_bal": 30, "chr_sens": 31, "post": 32, "post_log": 33, "post_all": 34, "post_all_log": 35}
+        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "borrow": 14, "borrow_gate": 16, "canon": 20, "canon_rel": 21, "smodel": 24, "smodel_rel": 25, "csr": 26, "csr_canon": 27, "chr_csr": 28, "tchr_csr": 29, "chr_bal": 30, "chr_sens": 31, "post": 32, "post_log": 33, "post_all": 34, "post_all_log": 35, "chr_s": 36, "chr_t": 37, "chr2": 38}
 # canon = CHR (canonical hindsight replay); canon_rel = CHR on relabeled samples only; consistent = TCHR (sampled);
 # borrow_gate = TCHR-log; post = posterior-reward replay (PRR), post_log = PRR with the speaker estimated from logged
 # (goal, message) counts; post_all(_log) = all-message replay: every transition updates the listener's value under every
@@ -518,7 +518,7 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 14) | (code == 20) | (code == 21) | (code == 24) | (code == 25) | (code == 28) | (code == 29) | (code == 32) | (code == 33))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 14) | (code == 20) | (code == 21) | (code == 24) | (code == 25) | (code == 28) | (code == 29) | (code == 32) | (code == 33) | (code == 36) | (code == 37) | (code == 38))
             # borrow_gate (TCHR-log): borrowed messages with ratio rho * (1 - I(Z;M) / I(G;M)) from decayed counts: relabel
             # heavily while the listener ignores words, back off to original data once it listens
             gate = jnp.clip(mutual_info(dZM) / jnp.maximum(mutual_info(chan), 1e-3), 0.0, 1.0)
@@ -560,6 +560,17 @@ def make_train(code0, code1=None):
             # (with --explore ucb the deterministic choice includes the bonus: only the random eps noise is dropped)
             m_mode = jnp.where(FIXED_LATE[0], FMAP[goal], FMAP_E[goal]) if a.fixed_speaker >= 0 else speak(params, goal, r5, 0.0, chan)
             msg = jnp.where((code == 20) | (code == 28) | (code == 30) | (code == 31) | (rel & (code == 21)), m_mode, msg)
+            # chr_s (sampled CHR): every sample's message is one word drawn from the deployed speaker for its reward goal
+            # (the evaluation policy: no exploration, no UCB bonus); a noisy or shared channel is matched by sampling
+            m_dep = speak(params, goal, jax.random.fold_in(r5, 4), 0.0)
+            msg = jnp.where(code == 36, m_dep, msg)
+            # chr_t: every sample's message is a fresh draw from the speaker's current training policy (exploration
+            # included) for its reward goal; TCHR does this for relabeled samples only and keeps the logged word otherwise
+            msg = jnp.where(code == 37, m_goal, msg)
+            # chr2 (CHR-2): TCHR's rule without the speaker's exploration noise. Only relabeled samples change; their
+            # message is drawn from the speaker's deployed policy for the relabeled goal (no exploration). For an
+            # eps-greedy speaker this is its greedy word, so chr2 reproduces canon_rel exactly.
+            msg = jnp.where(rel & (code == 38), m_dep, msg)
             # smodel: every confident sample gets the model's most likely word for its reward goal; smodel_rel: relabeled only
             m_sm = jnp.argmax(ema[goal], -1)
             msg = jnp.where(((code == 24) & sm_ok[goal]) | (rel & (code == 25)), m_sm, msg)

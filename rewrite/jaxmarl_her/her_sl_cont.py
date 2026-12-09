@@ -27,6 +27,8 @@ p.add_argument("--ratio", type=float, default=0.8)
 p.add_argument("--ps", type=float, default=0.1)
 p.add_argument("--grad_steps", type=int, default=8, help="gradient steps per 500 env steps")
 p.add_argument("--hidden", type=int, default=128)
+p.add_argument("--spk_hidden", type=int, default=64, help="speaker actor/critic width (match --hidden for the same architecture)")
+p.add_argument("--match_noise", type=int, default=0, help="1: the listener explores with the speaker's annealed Gaussian noise")
 p.add_argument("--oracle_msg", action="store_true", help="sanity check: speaker sends one-hot(goal)")
 p.add_argument("--methods", default="none,naive,consistent")
 p.add_argument("--sm_lr", type=float, default=0.01, help="smodel: step size of the per-goal running median/mean of logged messages")
@@ -59,8 +61,8 @@ class MLP(nn.Module):
 
 actor = MLP(5, a.hidden, True)
 critic = MLP(1, a.hidden)
-s_actor = MLP(V, 64, True)
-s_critic = MLP(1, 64)
+s_actor = MLP(V, a.spk_hidden, True)
+s_critic = MLP(1, a.spk_hidden)
 
 
 def colour(g):
@@ -111,7 +113,7 @@ def make_train(code):
                 o = jax.vmap(lobs)(st.p_pos, st.p_vel[:, 1], cm)
                 act = actor.apply(P["a"], o)
                 if explore:
-                    act = jnp.clip(act + ACT_NOISE * jax.random.normal(rn, act.shape), 0, 1)
+                    act = jnp.clip(act + (sig if a.match_noise else ACT_NOISE) * jax.random.normal(rn, act.shape), 0, 1)
                 _, st2, _, _, _ = jax.vmap(env.step_env)(jax.random.split(rs, n), st,
                                                          {"speaker_0": msg, "listener_0": act})
                 return (st2, rng), ((st.p_pos, st.p_vel[:, 1], st.c[:, 0], act), (st2.p_pos, st2.p_vel[:, 1], st2.c[:, 0]))

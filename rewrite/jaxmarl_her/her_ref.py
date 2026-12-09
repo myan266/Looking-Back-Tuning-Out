@@ -28,6 +28,8 @@ p.add_argument("--radius", type=float, default=0.1)
 p.add_argument("--ratio", type=float, default=0.8)
 p.add_argument("--layers", type=int, default=4)
 p.add_argument("--hidden", type=int, default=64)
+p.add_argument("--net", default="shared", choices=["shared", "separate"],
+               help="separate: speaker and listener heads come from separate networks of the same architecture")
 p.add_argument("--ps", type=float, default=0.1)
 p.add_argument("--ontarget", action="store_true")
 p.add_argument("--oracle_msg", action="store_true")
@@ -46,7 +48,7 @@ BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 OBS, NOUT, NA, V = 21 + 2, 15, 2, 10
 LR_LOCAL = env.local_ratio
-CODE = {"none": 0, "naive": 1, "consistent": 2, "canon": 3, "post_all": 4}   # canon: noiseless messages for the reward goals, every sample
+CODE = {"none": 0, "naive": 1, "consistent": 2, "canon": 3, "post_all": 4, "chr": 5}   # canon: noiseless messages for the reward goals, every sample
 
 
 class QNetwork(nn.Module):
@@ -61,7 +63,17 @@ class QNetwork(nn.Module):
         return nn.Dense(self.action_dim)(x)
 
 
-net = QNetwork(NOUT, a.hidden, a.layers)
+class SplitNet(nn.Module):
+    """--net separate: speaker and listener are separate networks of the same architecture. The listener net supplies
+    the movement values [:5], the speaker net every other output."""
+    @nn.compact
+    def __call__(self, x):
+        lis = QNetwork(NOUT, a.hidden, a.layers, name="listener")(x)
+        spk = QNetwork(NOUT, a.hidden, a.layers, name="speaker")(x)
+        return jnp.concatenate([lis[..., :5], spk[..., 5:]], -1)
+
+
+net = SplitNet() if a.net == "separate" else QNetwork(NOUT, a.hidden, a.layers)
 IDS = jnp.eye(2)
 
 
@@ -184,8 +196,10 @@ def make_train(code):
                 rel = rel & anyk.any(1)
             goals = jnp.where(rel, ach, g0)
             # consistent: regenerate both messages under the relabeled goals (behaviour policy)
-            m_new = speak(params, goals, r5, jnp.where(code == 3, 0.0, eps), B)
-            regen = (rel.any(-1, keepdims=True) & (code == 2)) | jnp.full((B, 1), code == 3)
+            m_new = speak(params, goals, r5, jnp.where((code == 3) | (code == 5), 0.0, eps), B)
+            # chr: only a relabeled goal's message changes, to the speaker's noiseless word for it. Column i is the word
+            # agent i sends about its partner's goal, so it changes when the partner's goal was relabeled.
+            regen = (rel.any(-1, keepdims=True) & (code == 2)) | jnp.full((B, 1), code == 3) | (rel[:, ::-1] & (code == 5))
             msg = jnp.where(regen, m_new, msg0)
             msg_oh = jax.nn.one_hot(msg, V)
             c_t = jnp.where(regen[..., None], jnp.where(t[:, None, None] > 0, msg_oh, 0.0), comm[ar, t])

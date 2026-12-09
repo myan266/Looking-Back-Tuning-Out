@@ -1,0 +1,5 @@
+### ad s1
+K=3 naive_regen  return  -46.83 ± 0.67 | success 0.340 ± 0.004 | msg-use 0.001 / 0.36 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.15 I(Z;M) 0.00 I(K;M|Z) 0.20 bits | AUC 0.172 | counterfactual follow 0.340 stay 0.323 | mid-swap follow 0.331 stay 0.344 | cross-play 0.347 | goal-independent share: Q_s 0.00 response 0.36 (192s)
+### ad s2
+K=3 naive_regen  return  -47.29 ± 0.75 | success 0.336 ± 0.007 | msg-use 0.000 / 0.25 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.15 I(Z;M) 0.00 I(K;M|Z) 0.20 bits | AUC 0.158 | counterfactual follow 0.326 stay 0.328 | mid-swap follow 0.325 stay 0.342 | cross-play 0.340 | goal-independent share: Q_s 0.00 response 0.22 (226s)
+REMAINING_ad_DONE

@@ -1,0 +1,13 @@
+### --seed 0 --k 3 --seeds 32 --net separate --spk_policy eps --methods canon_rel --out results/chr_t_sep/rel_K3_s0.json
+K=3 canon_rel    return  -44.05 ± 4.67 | success 0.635 ± 0.025 | msg-use 0.421 / 22.46 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.46 I(Z;M) 0.97 I(K;M|Z) 0.27 bits | AUC 0.287 | counterfactual follow 0.631 stay 0.009 | mid-swap follow 0.412 stay 0.019 | cross-play 0.267 | goal-independent share: Q_s 0.04 response 0.13 (63s)
+### --seed 0 --k 8 --seeds 32 --net separate --spk_policy eps --methods canon_rel --out results/chr_t_sep/rel_K8_s0.json
+K=8 canon_rel    return  -86.82 ± 6.64 | success 0.011 ± 0.001 | msg-use 0.004 / 3.85 | distinct 6.3/8 | I(G;M) 2.25 I(K;M) 2.29 I(Z;M) 0.03 I(K;M|Z) 2.01 bits | AUC 0.005 | counterfactual follow 0.011 stay 0.007 | mid-swap follow 0.009 stay 0.008 | cross-play 0.006 | goal-independent share: Q_s 0.17 response 0.29 (59s)
+### --seed 1 --k 3 --seeds 32 --net separate --spk_policy eps --methods canon_rel --out results/chr_t_sep/rel_K3_s1.json
+K=3 canon_rel    return  -35.93 ± 3.49 | success 0.717 ± 0.024 | msg-use 0.477 / 23.27 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.48 I(Z;M) 1.08 I(K;M|Z) 0.21 bits | AUC 0.315 | counterfactual follow 0.722 stay 0.008 | mid-swap follow 0.474 stay 0.013 | cross-play 0.205 | goal-independent share: Q_s 0.02 response 0.08 (65s)
+### --seed 1 --k 8 --seeds 32 --net separate --spk_policy eps --methods canon_rel --out results/chr_t_sep/rel_K8_s1.json
+K=8 canon_rel    return -123.46 ± 9.26 | success 0.008 ± 0.001 | msg-use 0.003 / 2.85 | distinct 6.9/8 | I(G;M) 2.37 I(K;M) 2.41 I(Z;M) 0.02 I(K;M|Z) 2.14 bits | AUC 0.005 | counterfactual follow 0.009 stay 0.005 | mid-swap follow 0.007 stay 0.006 | cross-play 0.005 | goal-independent share: Q_s 0.12 response 0.30 (48s)
+### --seed 2 --k 3 --seeds 32 --net separate --spk_policy eps --methods canon_rel --out results/chr_t_sep/rel_K3_s2.json
+K=3 canon_rel    return  -42.85 ± 4.63 | success 0.682 ± 0.032 | msg-use 0.454 / 22.61 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.47 I(Z;M) 1.00 I(K;M|Z) 0.25 bits | AUC 0.308 | counterfactual follow 0.682 stay 0.008 | mid-swap follow 0.439 stay 0.017 | cross-play 0.201 | goal-independent share: Q_s 0.03 response 0.11 (52s)
+### --seed 2 --k 8 --seeds 32 --net separate --spk_policy eps --methods canon_rel --out results/chr_t_sep/rel_K8_s2.json
+K=8 canon_rel    return  -93.88 ± 5.86 | success 0.012 ± 0.002 | msg-use 0.005 / 2.59 | distinct 7.1/8 | I(G;M) 2.39 I(K;M) 2.43 I(Z;M) 0.04 I(K;M|Z) 2.14 bits | AUC 0.005 | counterfactual follow 0.012 stay 0.006 | mid-swap follow 0.008 stay 0.005 | cross-play 0.006 | goal-independent share: Q_s 0.08 response 0.24 (58s)
+CHRREL_DONE

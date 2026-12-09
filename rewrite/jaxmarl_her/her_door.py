@@ -26,6 +26,8 @@ p.add_argument("--ratio", type=float, default=0.8)
 p.add_argument("--ps", type=float, default=0.1)
 p.add_argument("--layers", type=int, default=4)
 p.add_argument("--hidden", type=int, default=64)
+p.add_argument("--net", default="shared", choices=["shared", "separate"],
+               help="separate: speaker and listener heads come from separate networks of the same architecture")
 p.add_argument("--methods", default="none,naive,consistent")
 p.add_argument("--out", default="results/door.json")
 p.add_argument("--post_chan", default="deploy", choices=["deploy", "train"],
@@ -40,7 +42,7 @@ NU = int(a.timesteps // (NE * T))
 BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 OBS, NOUT = 11 + 2, 5 + V + ND
-CODE = {"none": 0, "naive": 1, "consistent": 2, "canon": 3, "post": 4, "post_is": 5, "post_all": 6}
+CODE = {"none": 0, "naive": 1, "consistent": 2, "canon": 3, "post": 4, "post_is": 5, "post_all": 6, "chr": 7}
 # canon: noiseless message for the reward goal, every sample. post / post_is: posterior-reward replay with a physical
 # teammate. Relabeled samples carry a message sampled for the hindsight goal; the listener's reward is the expectation,
 # under the posterior over goals given the replayed message p(k|m) ~ pi_s(m|k), of the reward the team would get if the
@@ -62,7 +64,17 @@ class QNetwork(nn.Module):
         return nn.Dense(self.action_dim)(x)
 
 
-net = QNetwork(NOUT, a.hidden, a.layers)
+class SplitNet(nn.Module):
+    """--net separate: speaker and listener are separate networks of the same architecture. The listener net supplies
+    the movement values [:5], the speaker net every other output."""
+    @nn.compact
+    def __call__(self, x):
+        lis = QNetwork(NOUT, a.hidden, a.layers, name="listener")(x)
+        spk = QNetwork(NOUT, a.hidden, a.layers, name="speaker")(x)
+        return jnp.concatenate([lis[..., :5], spk[..., 5:]], -1)
+
+
+net = SplitNet() if a.net == "separate" else QNetwork(NOUT, a.hidden, a.layers)
 
 
 def colour(g):
@@ -165,8 +177,9 @@ def make_train(code):
             goal = jnp.where(rel, ach, g0)
             msg = jnp.where(rel & ((code == 2) | (((code == 4) | (code == 5)) & (t > 0))), speak(params, goal, r5, eps), msg0)
             msg = jnp.where(code == 3, speak(params, goal, r5, 0.0), msg)
+            msg = jnp.where(rel & (code == 7), speak(params, goal, r5, 0.0), msg)   # chr: relabeled samples only, noiseless
             moh = jax.nn.one_hot(msg, V)
-            regen = (rel & ((code == 2) | (((code == 4) | (code == 5)) & (t > 0)))) | (code == 3)
+            regen = (rel & ((code == 2) | (code == 7) | (((code == 4) | (code == 5)) & (t > 0)))) | (code == 3)
             c_t = jnp.where(regen[:, None], jnp.where(t[:, None] > 0, moh, 0.0), comm[ar, t])
             c_t1 = jnp.where(regen[:, None], moh, comm[ar, t + 1])
             o0 = jax.vmap(obs_from)(pos[ar, t], vel[ar, t], c_t, goal)

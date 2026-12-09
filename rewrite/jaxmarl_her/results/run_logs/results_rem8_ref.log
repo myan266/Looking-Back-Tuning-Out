@@ -1,0 +1,7 @@
+### ref s2
+none        return  -62.36 ± 2.39 | success(both) 0.068 ± 0.019 | msg-use: return gap   4.72 ± 0.74, success gap 0.058 | distinct 3.00 | AUC -78.39 (187s)
+naive       return  -55.64 ± 1.54 | success(both) 0.083 ± 0.007 | msg-use: return gap   0.19 ± 0.52, success gap 0.017 | distinct 3.00 | AUC -66.79 (322s)
+consistent  return  -42.19 ± 2.17 | success(both) 0.141 ± 0.033 | msg-use: return gap   4.83 ± 0.97, success gap 0.106 | distinct 3.00 | AUC -62.03 (471s)
+chr         return  -65.91 ± 2.22 | success(both) 0.125 ± 0.018 | msg-use: return gap   6.72 ± 0.37, success gap 0.109 | distinct 3.00 | AUC -69.22 (575s)
+post_all    return  -46.96 ± 3.90 | success(both) 0.228 ± 0.050 | msg-use: return gap  10.07 ± 1.27, success gap 0.198 | distinct 3.00 | AUC -61.12 (664s)
+REMAINING_ref_DONE

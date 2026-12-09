@@ -7,8 +7,8 @@ import matplotlib.pyplot as plt
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "../paper/figures"
 R = "results"
-COL = {"none": "#2a78d6", "naive": "#eb6834", "consistent": "#1baf7a", "canon": "#7a4fc4", "regen": "#6b6a64", "naive_regen": "#eda100"}
-LABEL = {"none": "No relabeling", "naive": "Standard HER", "consistent": "TCHR", "canon": "CHR (ours)",
+COL = {"none": "#2a78d6", "naive": "#eb6834", "consistent": "#1baf7a", "canon": "#7a4fc4", "canon_rel": "#7a4fc4", "regen": "#6b6a64", "naive_regen": "#eda100"}
+LABEL = {"none": "No relabeling", "naive": "Standard HER", "consistent": "TCHR", "canon": "CHR (ours)", "canon_rel": "CHR (ours)",
          "regen": "Staleness correction (A&D)", "naive_regen": "Standard HER + A&D"}
 INK, MUTED, GRID = "#1f1f1e", "#6b6a64", "#e4e3de"
 plt.rcParams.update({"font.size": 8, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED,
@@ -33,14 +33,34 @@ def band(ax, x, Y, m, label=True):
     ax.fill_between(x, mu - se, mu + se, color=COL[m], alpha=0.18, lw=0)
 
 
+
+def matched_k3():
+    """Discrete S-L, K=3, seed key 0, separate MLP speaker and listener with the same eps-greedy exploration:
+    no relabeling, standard HER and CHR (relabeled samples only; canon_rel)."""
+    n, h, c = load("chr_t_sep/sep_K3_s0.json"), load("chr_t_sep/her_K3_s0.json"), load("chr_t_sep/rel_K3_s0.json")
+    if not (n and h and c):
+        return None
+    return dict(methods=dict(none=n["methods"]["none"], naive=h["methods"]["naive"], canon=c["methods"]["canon_rel"]))
+
+
+
+def pooled(prefix, m):
+    """Matched appendix runs (run_matched_app.sh): pool final and mi over seed keys 0, 1, 2."""
+    Fs, MIs = [], []
+    for k in range(3):
+        d = load(f"matched_app/{prefix}_s{k}.json")
+        if d and m in d["methods"]:
+            Fs.append(np.array(d["methods"][m]["final"])); MIs.append(np.array(d["methods"][m]["mi"]))
+    if not Fs:
+        return None, None
+    return np.concatenate(Fs), np.concatenate(MIs)
+
+
 def fig_mechanism():
-    res = load("K3_sparse_mech.json") or load("K3_sparse_all.json")
+    res = matched_k3()
     if not res:
         return
     ms = ["none", "naive", "canon"]
-    chr_ = load("all_rep/mlp_K3_mech.json")
-    if chr_:
-        res = dict(res, methods=dict(res["methods"], canon=chr_["methods"]["post_all"]))
     fig, axes = plt.subplots(1, 4, figsize=(7.0, 1.75), gridspec_kw=dict(wspace=0.45))
     titles = [r"$I(G;M)$: speaker channel", r"$I(K;M)$: replay", r"$I(Z;M)$: listener grounding", "message use"]
     for m in ms:
@@ -70,12 +90,9 @@ def fig_mechanism():
 
 def fig_dictionary():
     """Replay co-occurrence p(K | M) the listener trains on, at 25% and at the end of training."""
-    res = load("K3_sparse_mech.json") or load("K3_sparse_all.json")
+    res = matched_k3()
     if not res or "cooc" not in res["methods"]["naive"]:
         return
-    chr_ = load("all_rep/mlp_K3_mech.json")
-    if chr_:
-        res = dict(res, methods=dict(res["methods"], canon=chr_["methods"]["post_all"]))
     fig, axes = plt.subplots(1, 4, figsize=(5.6, 1.6), gridspec_kw=dict(wspace=0.3))
     k = 0
     for m in ["naive", "canon"]:
@@ -109,11 +126,11 @@ def fig_dictionary():
 def fig_ratio_fine():
     rs = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
     fig, axes = plt.subplots(1, 2, figsize=(3.3, 1.6), gridspec_kw=dict(wspace=0.55))
-    base = load("K3_sparse_all.json")
-    for m in ["naive", "consistent"]:
+    base = load("matched_app/rules_s0.json")         # matched agents, seed key 0, 8 seeds
+    for m in ["naive", "consistent", "canon_rel"]:
         xs, s_, u_ = [], [], []
         for r in rs:
-            d = load(f"trap/ratio_{r}.json")
+            d = load(f"matched_trap/ratio_{r}.json")
             if not d:
                 continue
             F = np.array(d["methods"][m]["final"])
@@ -130,7 +147,7 @@ def fig_ratio_fine():
     for ax in axes:
         ax.set_xlabel(r"relabel ratio $\rho$"); ax.yaxis.grid(True, color=GRID, lw=0.5)
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=2, frameon=False, fontsize=6.5, bbox_to_anchor=(0.5, -0.25))
+    fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=6.5, bbox_to_anchor=(0.5, -0.36))
     fig.savefig(os.path.join(OUT, "ratio_fine.pdf"), bbox_inches="tight")
     plt.close(fig)
 
@@ -175,12 +192,14 @@ def fig_switch():
     runs = [("switch_none_to_none.json", "none", "none → none"),
             ("switch_none_to_naive.json", "naive", "none → standard HER"),
             ("switch_none_to_consistent.json", "consistent", "none → TCHR")]
-    rec = load("trap/switch_naive_to_consistent.json")
-    if not any(load("trap/" + f) for f, _, _ in runs) and not rec:
+    load_ = lambda f: load("matched_trap/" + f)
+    recs = [(load_("switch_naive_to_consistent.json"), "naive_regen", "standard → TCHR"),
+            (load_("switch_naive_to_canon_rel.json"), "canon", "standard → CHR")]
+    if not any(load_(f) for f, _, _ in runs):
         return
     fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.7), gridspec_kw=dict(wspace=0.5))
     for f, m, lab in runs:
-        d = load("trap/" + f)
+        d = load_(f)
         if not d:
             continue
         C = np.array(d["methods"]["none"]["curve"])
@@ -188,12 +207,14 @@ def fig_switch():
         for ax, Y in zip(axes, (C[:, :, 1], C[:, :, 1] - C[:, :, 3])):
             mu, se = Y.mean(0), Y.std(0, ddof=1) / np.sqrt(Y.shape[0])
             ax.plot(x, mu, color=COL[m], lw=1.6, label=lab); ax.fill_between(x, mu - se, mu + se, color=COL[m], alpha=0.18, lw=0)
-    if rec:
+    for rec, ck, lab in recs:
+        if not rec:
+            continue
         C = np.array(rec["methods"]["naive"]["curve"])
         x = np.linspace(1, 20, C.shape[1])
         for ax, Y in zip(axes, (C[:, :, 1], C[:, :, 1] - C[:, :, 3])):
             mu = Y.mean(0)
-            ax.plot(x, mu, color=COL["naive_regen"], lw=1.6, ls="--", label="standard → TCHR")
+            ax.plot(x, mu, color=COL[ck], lw=1.6, ls="--", label=lab)
     for ax, yl in zip(axes, ("success", "message use")):
         ax.axvline(10, color=MUTED, lw=0.6, ls=":")
         ax.set_xlabel("env steps (M)"); ax.set_ylabel(yl); ax.yaxis.grid(True, color=GRID, lw=0.5)
@@ -235,16 +256,23 @@ def fig_theory():
     plt.close(fig)
 
 
+def scaling_sources():
+    """Matched scaling runs (8 seeds): MLP speaker and listener (separate nets), MLP listener with a perfect fixed speaker,
+    attention listener with a perfect fixed speaker."""
+    learned = lambda k: load("matched_app/rules_s0.json") if k == 3 else load(f"matched_trap/learned_mlp_K{k}.json")
+    return [("MLP listener,\nlearned MLP speaker", learned),
+            ("MLP listener,\nperfect speaker", lambda k: load(f"matched_trap/perfect_mlp_K{k}.json")),
+            ("attention listener,\nperfect speaker", lambda k: load(f"matched_trap/perfect_attn_K{k}.json"))]
+
+
 def fig_scaling():
-    """Success and message use against K for three learners: MLP listener / attention listener, learned / perfect speaker."""
+    """Success and message use against K for three learners."""
     ks = [3, 5, 8, 12]
-    panels = [("MLP listener,\nlearned speaker", lambda k: load("K3_sparse_all.json") if k == 3 else load(f"K{k}_sparse.json")),
-              ("attention listener,\nlearned speaker", lambda k: load(f"attn/attn_K{k}.json")),
-              ("attention listener,\nperfect speaker", lambda k: load(f"attn/attn_oracle_K{k}.json"))]
+    panels = scaling_sources()
     fig, axes = plt.subplots(2, 3, figsize=(6.6, 3.0), sharex=True, gridspec_kw=dict(wspace=0.35, hspace=0.15))
     kk = np.linspace(3, 12, 50)
     for j, (title, get) in enumerate(panels):
-        for m in ["none", "naive", "consistent"]:
+        for m in ["none", "naive", "consistent", "canon_rel"]:
             xs, s_, u_ = [], [], []
             for k in ks:
                 d = get(k)
@@ -266,46 +294,35 @@ def fig_scaling():
             ax.yaxis.grid(True, color=GRID, lw=0.5)
     axes[0, 0].set_ylabel("success"); axes[1, 0].set_ylabel("message use")
     h, l = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=7, bbox_to_anchor=(0.5, -0.08))
+    fig.legend(h, l, loc="lower center", ncol=5, frameon=False, fontsize=7, bbox_to_anchor=(0.5, -0.08))
     fig.savefig(os.path.join(OUT, "scaling.pdf"), bbox_inches="tight")
     plt.close(fig)
 
 
 def intervention_table():
     """Counterfactual message (j != g, whole episode) and mid-episode swap (from T/2): fraction ending at j / at g.
-    None and standard from the original runs; CHR from the canonical replicate at the same seed key."""
+    Matched runs (matched_k3): separate MLP speaker and listener, three goals, seed key 0."""
     rows = []
     SHORT = {"none": "None", "naive": "Standard", "canon": "CHR"}
-    for f, fc, name in (("diag/swap_mlp_K3.json", "canon_rep/mlp_K3_s0.json", "MLP, $K{=}3$"),
-                        ("attn/attn_K3.json", "canon_rep/attn_K3_s0.json", "Attn., $K{=}3$"),
-                        ("attn/attn_K8.json", "canon_rep/attn_K8_s0.json", "Attn., $K{=}8$")):
-        d, dc = load(f), load(fc)
-        if not d or not dc:
-            continue
-        for i, m in enumerate(["none", "naive", "canon"]):
-            F = np.array((dc if m == "canon" else d)["methods"][m]["final"])
-            if F.shape[1] < 9:
-                continue
-            c = F.mean(0)
-            rows.append(f"{name if i == 0 else ''} & {SHORT[m]} & ${c[1]:.2f}$ & ${c[5]:.2f}$ / ${c[6]:.2f}$ & "
-                        f"${c[7]:.2f}$ / ${c[8]:.2f}$ \\\\")
-        rows.append("\\midrule")
-    if rows:
-        open(os.path.join(OUT, "intervention_table.tex"), "w").write("\n".join(rows[:-1]) + "\n")
+    d = matched_k3()
+    if not d:
+        return
+    for i, m in enumerate(["none", "naive", "canon"]):
+        c = np.array(d["methods"][m]["final"]).mean(0)
+        rows.append(f"{'MLP, $K{=}3$' if i == 0 else ''} & {SHORT[m]} & ${c[1]:.2f}$ & ${c[5]:.2f}$ / ${c[6]:.2f}$ & "
+                    f"${c[7]:.2f}$ / ${c[8]:.2f}$ \\\\")
+    open(os.path.join(OUT, "intervention_table.tex"), "w").write("\n".join(rows) + "\n")
 
 
 def tables():
     out = []
     SHORT = {"none": "None", "regen": "A\\&D refresh", "naive": "Standard", "naive_regen": "Standard + A\\&D",
-             "consistent": "TCHR"}
-    for f, rw, col in (("K3_sparse_all.json", "sparse", 1), ("K3_dense_all.json", "dense", 0)):
-        d = load(f)
-        if not d:
-            continue
-        for m in ["none", "regen", "naive", "naive_regen", "consistent"]:
-            if m not in d["methods"]:
+             "consistent": "TCHR", "canon_rel": "CHR"}
+    for pre, rw, col in (("rules", "sparse", 1), ("dense", "dense", 0)):
+        for m in ["none", "regen", "naive", "naive_regen", "consistent", "canon_rel"]:
+            F, MI = pooled(pre, m)
+            if F is None:
                 continue
-            F = np.array(d["methods"][m]["final"]); MI = np.array(d["methods"][m]["mi"])
             mu, se = mse(F[:, col]); u = (F[:, col] - F[:, col + 2]).mean()
             fmt = (lambda x: f"{x:.3f}") if col == 1 else (lambda x: f"{x:.1f}")
             first = m == "none"
@@ -314,18 +331,16 @@ def tables():
         out.append("\\midrule")
     if out:
         open(os.path.join(OUT, "staleness_table.tex"), "w").write("\n".join(out[:-1]) + "\n")
-    groups = [("MLP, learned", lambda k: load("K3_sparse_all.json") if k == 3 else load(f"K{k}_sparse.json")),
-              ("Attn., learned", lambda k: load(f"attn/attn_K{k}.json")),
-              ("Attn., perfect", lambda k: load(f"attn/attn_oracle_K{k}.json"))]
+    names = ["MLP, learned", "MLP, perfect", "Attn., perfect"]
     rows = []
-    for nm, get in groups:
+    for nm, (_, get) in zip(names, scaling_sources()):
         block = []
         for k in [3, 5, 8, 12]:
             d = get(k)
             if not d:
                 continue
             cs = []
-            for m in ["none", "naive", "consistent"]:
+            for m in ["none", "naive", "consistent", "canon_rel"]:
                 mu, se = mse(np.array(d["methods"][m]["final"])[:, 1])
                 cs.append(f"${mu:.3f} \\pm {se:.3f}$")
             block.append(f"{nm if not block else ''} & {k} & " + " & ".join(cs) + f" & ${1 / k:.3f}$ \\\\")
@@ -339,9 +354,9 @@ def attn_macros():
     """LaTeX macros for the attention-listener scaling and intervention numbers, e.g. \\AttnLTwelveCons (success),
     \\MUAttnLTwelveCons (message use), \\IKMAttnPTwelveNaive (I(K;M) bits), \\CFAttnLTwelveCons (counterfactual follow)."""
     W = {3: "Three", 5: "Five", 8: "Eight", 12: "Twelve"}
-    M = {"none": "None", "naive": "Naive", "consistent": "Cons"}
+    M = {"none": "None", "naive": "Naive", "consistent": "Cons", "canon_rel": "CHR"}
     out = []
-    for tag, pat in (("L", "attn/attn_K{}.json"), ("P", "attn/attn_oracle_K{}.json")):
+    for tag, pat in (("P", "matched_trap/perfect_attn_K{}.json"),):
         for k, w in W.items():
             d = load(pat.format(k))
             if not d:
@@ -377,17 +392,15 @@ def main_compact():
 
 
 def controls_table():
-    """Relabeling rules and controls on discrete S-L, K=3, sparse: success, message use, I(K;M)."""
+    """Relabeling rules and controls on discrete S-L, K=3, sparse, matched agents: success, message use, I(K;M)."""
     rows = []
-    spec = [("K3_sparse_all.json", "none", "None"), ("K3_sparse_all.json", "regen", "A\\&D refresh"),
-            ("K3_sparse_all.json", "naive", "Standard"), ("K3_sparse_all.json", "naive_regen", "Standard + A\\&D"),
-            ("base/mlp_K3_pl0.01.json", "naive", "Standard + PL"),
-            ("K3_sparse_all.json", "consistent", "TCHR"), ("base/mlp_K3_pl0.01.json", "consistent", "TCHR + PL")]
-    for f, m, name in spec:
-        d = load(f)
-        if not d or m not in d["methods"]:
+    spec = [("rules", "none", "None"), ("rules", "regen", "A\\&D refresh"), ("rules", "naive", "Standard"),
+            ("rules", "naive_regen", "Standard + A\\&D"), ("pl0.01", "naive", "Standard + PL"),
+            ("rules", "consistent", "TCHR"), ("pl0.01", "consistent", "TCHR + PL"), ("rules", "canon_rel", "CHR")]
+    for pre, m, name in spec:
+        F, MI = pooled(pre, m)
+        if F is None:
             continue
-        F = np.array(d["methods"][m]["final"]); MI = np.array(d["methods"][m]["mi"])
         mu, se = mse(F[:, 1])
         rows.append(f"{name} & ${mu:.3f} \\pm {se:.3f}$ & ${(F[:, 1] - F[:, 3]).mean():.3f}$ & ${MI[:, -1, 1].mean():.2f}$ \\\\")
     if rows:
@@ -395,35 +408,25 @@ def controls_table():
 
 
 def baselines_table():
-    """Appendix: masking variants and positive listening across listeners (success, message use, cf follow / stay)."""
-    spec = [("MLP, $K{=}3$", [("base/mlp_K3_mask.json", "mask", "Mask (zeros)"), ("base/mlp_K3_masknull.json", "masknull", "Mask (null token)"),
-                             ("base/mlp_K3_maskdiff.json", "maskdiff", "Mask if $z\\neq g$"),
-                             ("base/mlp_K3_pl.json", "naive", "Standard + PL 0.1"), ("base/mlp_K3_pl.json", "consistent", "TCHR + PL 0.1"),
-                             ("base/mlp_K3_pl0.01.json", "naive", "Standard + PL 0.01"), ("base/mlp_K3_pl0.01.json", "consistent", "TCHR + PL 0.01")]),
-            ("Attn., $K{=}3$", [("attn/attn_K3.json", "none", "None"), ("attn/attn_K3.json", "naive", "Standard"),
-                               ("attn/attn_K3.json", "consistent", "TCHR"), ("base/attn_K3_mask.json", "mask", "Mask (zeros)"),
-                               ("base/attn_K3_masknull.json", "masknull", "Mask (null token)"), ("base/attn_K3_maskdiff.json", "maskdiff", "Mask if $z\\neq g$"),
-                               ("base/attn_K3_pl.json", "naive", "Standard + PL 0.1"), ("base/attn_K3_pl.json", "consistent", "TCHR + PL 0.1"),
-                               ("base/attn_K3_pl0.01.json", "naive", "Standard + PL 0.01"), ("base/attn_K3_pl0.01.json", "consistent", "TCHR + PL 0.01")]),
-            ("Attn., $K{=}8$", [("attn/attn_K8.json", "none", "None"), ("attn/attn_K8.json", "naive", "Standard"),
-                               ("attn/attn_K8.json", "consistent", "TCHR"), ("base/attn_K8_mask.json", "mask", "Mask (zeros)"),
-                               ("base/attn_K8_maskdiff.json", "maskdiff", "Mask if $z\\neq g$"),
-                               ("base/attn_K8_pl.json", "naive", "Standard + PL 0.1"), ("base/attn_K8_pl.json", "consistent", "TCHR + PL 0.1"),
-                               ("base/attn_K8_pl0.01.json", "naive", "Standard + PL 0.01")])]
-    rows = []
-    for grp, items in spec:
-        first = True
-        for f, m, name in items:
-            d = load(f)
-            if not d or m not in d["methods"]:
-                continue
-            F = np.array(d["methods"][m]["final"]); mu, se = mse(F[:, 1])
-            cf = f"${F[:, 5].mean():.2f}$ / ${F[:, 6].mean():.2f}$" if F.shape[1] >= 9 else "--"
-            rows.append(f"{grp if first else ''} & {name} & ${mu:.3f} \\pm {se:.3f}$ & ${(F[:, 1] - F[:, 3]).mean():.3f}$ & {cf} \\\\")
-            first = False
-        rows.append("\\midrule")
+    """Appendix: masking variants, importance weighting and positive listening, matched agents (success, message use,
+    counterfactual follow / stay)."""
+    items = [("rules", "none", "None"), ("rules", "naive", "Standard"), ("rules", "consistent", "TCHR"),
+             ("rules", "mask", "Mask (zeros)"), ("rules", "masknull", "Mask (null token)"),
+             ("rules", "maskdiff", "Mask if $z\\neq g$"), ("rules", "reweight", "Importance weighting"),
+             ("pl0.1", "naive", "Standard + PL 0.1"), ("pl0.1", "consistent", "TCHR + PL 0.1"),
+             ("pl0.01", "naive", "Standard + PL 0.01"), ("pl0.01", "consistent", "TCHR + PL 0.01"),
+             ("rules", "canon_rel", "CHR")]
+    rows, first = [], True
+    for pre, m, name in items:
+        F, _ = pooled(pre, m)
+        if F is None:
+            continue
+        mu, se = mse(F[:, 1])
+        cf = f"${F[:, 5].mean():.2f}$ / ${F[:, 6].mean():.2f}$" if F.shape[1] >= 9 else "--"
+        rows.append(f"{'MLP, $K{=}3$' if first else ''} & {name} & ${mu:.3f} \\pm {se:.3f}$ & ${(F[:, 1] - F[:, 3]).mean():.3f}$ & {cf} \\\\")
+        first = False
     if rows:
-        open(os.path.join(OUT, "baselines_table.tex"), "w").write("\n".join(rows[:-1]) + "\n")
+        open(os.path.join(OUT, "baselines_table.tex"), "w").write("\n".join(rows) + "\n")
 
 
 os.makedirs(OUT, exist_ok=True)

@@ -1,0 +1,7 @@
+### seed 0
+K=3 naive        return  -48.82 ± 1.66 | success 0.330 ± 0.007 | msg-use 0.001 / 0.13 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.16 I(Z;M) 0.00 I(K;M|Z) 0.21 bits | AUC 0.169 | counterfactual follow 0.324 stay 0.328 | mid-swap follow 0.331 stay 0.328 | cross-play 0.327 | goal-independent share: Q_s 0.00 response 0.21 (62s)
+### seed 1
+K=3 naive        return  -47.29 ± 0.38 | success 0.337 ± 0.005 | msg-use 0.002 / 0.15 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.16 I(Z;M) 0.00 I(K;M|Z) 0.21 bits | AUC 0.172 | counterfactual follow 0.334 stay 0.334 | mid-swap follow 0.331 stay 0.335 | cross-play 0.328 | goal-independent share: Q_s 0.00 response 0.28 (55s)
+### seed 2
+K=3 naive        return  -46.77 ± 0.37 | success 0.336 ± 0.004 | msg-use 0.003 / 0.05 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.15 I(Z;M) 0.00 I(K;M|Z) 0.20 bits | AUC 0.167 | counterfactual follow 0.334 stay 0.335 | mid-swap follow 0.334 stay 0.337 | cross-play 0.337 | goal-independent share: Q_s 0.00 response 0.29 (55s)
+HER_DONE

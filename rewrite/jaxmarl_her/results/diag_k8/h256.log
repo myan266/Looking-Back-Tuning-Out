@@ -1,0 +1,3 @@
+K=8 naive        return  -62.22 ± 3.40 | success 0.007 ± 0.001 | msg-use 0.000 / -0.09 | distinct 7.5/8 | I(G;M) 2.49 I(K;M) 1.81 I(Z;M) 0.01 I(K;M|Z) 2.13 bits | AUC 0.005 | counterfactual follow 0.009 stay 0.010 | mid-swap follow 0.011 stay 0.007 | cross-play 0.009 | goal-independent share: Q_s 0.05 response 0.11 (62s)
+K=8 chr2         return -100.57 ± 25.70 | success 0.006 ± 0.002 | msg-use -0.001 / 3.57 | distinct 7.6/8 | I(G;M) 2.49 I(K;M) 2.53 I(Z;M) 0.02 I(K;M|Z) 2.23 bits | AUC 0.004 | counterfactual follow 0.009 stay 0.006 | mid-swap follow 0.008 stay 0.008 | cross-play 0.006 | goal-independent share: Q_s 0.03 response 0.14 (94s)
+DIAG_DONE

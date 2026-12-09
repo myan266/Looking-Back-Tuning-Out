@@ -1,0 +1,7 @@
+### door s2
+none        success(joint act) 0.218 ± 0.050 | joint steps 2.83 | listener reached goal 0.221 | msg-use 0.106 ± 0.033 | train joint-act any/true 0.106/0.080 | AUC 0.073 (208s)
+naive       success(joint act) 0.315 ± 0.043 | joint steps 4.17 | listener reached goal 0.317 | msg-use 0.034 ± 0.009 | train joint-act any/true 0.189/0.105 | AUC 0.092 (374s)
+consistent  success(joint act) 0.401 ± 0.036 | joint steps 5.52 | listener reached goal 0.402 | msg-use 0.184 ± 0.033 | train joint-act any/true 0.210/0.166 | AUC 0.156 (521s)
+chr         success(joint act) 0.518 ± 0.069 | joint steps 6.92 | listener reached goal 0.521 | msg-use 0.300 ± 0.042 | train joint-act any/true 0.226/0.195 | AUC 0.184 (603s)
+post_all    success(joint act) 0.642 ± 0.077 | joint steps 8.53 | listener reached goal 0.643 | msg-use 0.379 ± 0.046 | train joint-act any/true 0.308/0.278 | AUC 0.267 (682s)
+REMAINING_door_DONE
