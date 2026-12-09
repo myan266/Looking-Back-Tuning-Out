@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 400" width="960" height="400" font-family="'Chalkboard SE','Comic Neue','Comic Sans MS',cursive" fill="#4A4A55">
+  <defs>
+    <pattern id="halftone" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#4A4A55" opacity="0.10"/>
+    </pattern>
+    <marker id="arrowHead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#4A4A55"/>
+    </marker>
+
+    <g id="alice" stroke="#4A4A55" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-14,0 L-10,-30 Q0,-37 10,-30 L14,0 Z" fill="#C9A9A6" stroke-width="2.2"/>
+      <circle cx="0" cy="-47" r="13.5" fill="#F1DFCF" stroke-width="2.2"/>
+      <circle cx="13" cy="-61" r="5.5" fill="#B5838D" stroke-width="2"/>
+      <path d="M-14.5,-46 Q-16,-63 0,-62 Q16,-63 14.5,-46 Q9,-55 0,-54 Q-9,-55 -14.5,-46 Z" fill="#B5838D" stroke-width="2"/>
+      <circle cx="-4" cy="-45" r="1.7" fill="#4A4A55" stroke="none"/>
+      <circle cx="5.5" cy="-45" r="1.7" fill="#4A4A55" stroke="none"/>
+      <path d="M-3,-39.5 Q1,-36 5,-39.5" fill="none" stroke-width="1.8"/>
+    </g>
+
+    <g id="bobBody" stroke="#4A4A55" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-14,0 L-11,-30 Q0,-37 11,-30 L14,0 Z" fill="#9FB1BC" stroke-width="2.2"/>
+      <circle cx="0" cy="-47" r="13.5" fill="#F1DFCF" stroke-width="2.2"/>
+      <path d="M-14.5,-50 Q-13,-65 0,-64 Q13,-65 14.5,-50 Z" fill="#6F8796" stroke-width="2"/>
+      <path d="M11,-50 L23,-49" fill="none" stroke-width="3.2"/>
+      <circle cx="-3" cy="-44" r="1.7" fill="#4A4A55" stroke="none"/>
+      <circle cx="6.5" cy="-44" r="1.7" fill="#4A4A55" stroke="none"/>
+    </g>
+    <g id="bobListening">
+      <use xlink:href="#bobBody" href="#bobBody"/>
+      <path d="M-2,-38.5 Q2,-35 6,-38.5" fill="none" stroke="#4A4A55" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <g id="bobTunedOut">
+      <use xlink:href="#bobBody" href="#bobBody"/>
+      <path d="M-2,-37.5 L6,-37.5" fill="none" stroke="#4A4A55" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M-16,-46 Q-17,-70 0,-69 Q17,-70 16,-46" fill="none" stroke="#B5706B" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="-20.5" y="-53" width="7" height="14" rx="3.5" fill="#B5706B" stroke="#4A4A55" stroke-width="1.8"/>
+      <rect x="13.5" y="-53" width="7" height="14" rx="3.5" fill="#B5706B" stroke="#4A4A55" stroke-width="1.8"/>
+    </g>
+
+    <g id="bridge">
+      <path d="M-24,0 L-24,-9 Q0,-30 24,-9 L24,0 L15,0 Q0,-17 -15,0 Z" fill="#D9C8B4" stroke="#4A4A55" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+    <g id="mill" stroke="#4A4A55" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-10,0 L-6,-26 L6,-26 L10,0 Z" fill="#CDB380" stroke-width="2.2"/>
+      <path d="M0,-27 L-15,-36 M0,-27 L15,-18 M0,-27 L9,-42 M0,-27 L-9,-12" fill="none" stroke-width="3"/>
+      <circle cx="0" cy="-27" r="3" fill="#4A4A55" stroke="none"/>
+    </g>
+    <g id="goalFlag" stroke="#4A4A55" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0,0 L0,-22" fill="none" stroke-width="2"/>
+      <path d="M0,-22 L14,-17 L0,-12 Z" fill="#B5706B" stroke-width="1.6"/>
+    </g>
+    <path id="speechBubble" d="M27,78 H83 Q96,78 96,91 V95 Q96,108 83,108 H52 L42,124 L38,108 H27 Q14,108 14,95 V91 Q14,78 27,78 Z" fill="#FFFFFF" stroke="#4A4A55" stroke-width="2.2" stroke-linejoin="round"/>
+  </defs>
+
+  <!-- Panel 1: standard hindsight -->
+  <g transform="translate(8,8)">
+    <rect x="5" y="6" width="304" height="384" rx="18" fill="#4A4A55" opacity="0.18"/>
+    <rect x="0" y="0" width="304" height="384" rx="18" fill="#EBDCD8" stroke="#4A4A55" stroke-width="2.5"/>
+    <rect x="0" y="0" width="304" height="226" rx="18" fill="url(#halftone)"/>
+    <circle cx="24" cy="27" r="13" fill="#B5838D" stroke="#4A4A55" stroke-width="2"/>
+    <text x="24" y="32.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">1</text>
+    <text x="44" y="25" font-size="16" font-weight="bold">Standard hindsight (HER)</text>
+    <text x="44" y="43" font-size="12" fill="#6B6B76">the communication trap</text>
+
+    <path d="M10,198 Q80,193 152,198 T294,197" fill="none" stroke="#B9A78F" stroke-width="3" stroke-linecap="round"/>
+    <use xlink:href="#alice" href="#alice" x="40" y="196"/>
+    <use xlink:href="#speechBubble" href="#speechBubble"/>
+    <text x="55" y="98.5" text-anchor="middle" font-size="14.5" font-weight="bold">“bridge!”</text>
+    <use xlink:href="#bobTunedOut" href="#bobTunedOut" x="118" y="196"/>
+    <text x="88" y="150" font-size="15" fill="#B5706B">♪</text>
+    <text x="146" y="142" font-size="13" fill="#B5706B">♫</text>
+    <ellipse cx="196" cy="100" rx="42" ry="15" fill="#FFFFFF" stroke="#4A4A55" stroke-width="2"/>
+    <circle cx="158" cy="120" r="4" fill="#FFFFFF" stroke="#4A4A55" stroke-width="1.8"/>
+    <circle cx="148" cy="129" r="2.5" fill="#FFFFFF" stroke="#4A4A55" stroke-width="1.6"/>
+    <text x="196" y="104.5" text-anchor="middle" font-size="13">nearest one!</text>
+    <path d="M136,184 L176,184" fill="none" stroke="#4A4A55" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrowHead)"/>
+    <use xlink:href="#mill" href="#mill" x="200" y="196"/>
+    <use xlink:href="#bridge" href="#bridge" x="262" y="196"/>
+    <use xlink:href="#goalFlag" href="#goalFlag" x="262" y="176"/>
+    <text x="257" y="163" text-anchor="end" font-size="11.5" fill="#B5706B">goal</text>
+    <text x="40" y="214" text-anchor="middle" font-size="12">Alice</text>
+    <text x="118" y="214" text-anchor="middle" font-size="12">Bob</text>
+    <text x="200" y="214" text-anchor="middle" font-size="12">Mill</text>
+    <text x="262" y="214" text-anchor="middle" font-size="12">Bridge</text>
+
+    <rect x="14" y="232" width="276" height="84" rx="10" fill="#FBF8F3" stroke="#4A4A55" stroke-width="2"/>
+    <rect x="24" y="222" width="122" height="20" rx="8" fill="#D9C8B4" stroke="#4A4A55" stroke-width="1.8"/>
+    <text x="85" y="236.5" text-anchor="middle" font-size="11.5" font-weight="bold">Bob’s replay diary</text>
+    <text x="72" y="260" text-anchor="middle" font-size="11.5" fill="#6B6B76">word in the diary</text>
+    <text x="212" y="260" text-anchor="middle" font-size="11.5" fill="#6B6B76">rewarded goal</text>
+    <text x="72" y="286" text-anchor="middle" font-size="16" font-weight="bold">“bridge”</text>
+    <text x="142" y="288" text-anchor="middle" font-size="22" font-weight="bold" fill="#B5706B">≠</text>
+    <text x="212" y="286" text-anchor="middle" font-size="16" font-weight="bold">Mill</text>
+    <text x="152" y="307" text-anchor="middle" font-size="12" fill="#B5706B">the word no longer says the goal</text>
+
+    <rect x="14" y="328" width="276" height="44" rx="14" fill="#E0BDB7" stroke="#4A4A55" stroke-width="2"/>
+    <text x="152" y="346" text-anchor="middle" font-size="14" font-weight="bold">Bob tunes Alice out</text>
+    <text x="152" y="363" text-anchor="middle" font-size="12">success stuck at chance (1/K)</text>
+  </g>
+
+  <!-- Panel 2: CHR -->
+  <g transform="translate(328,8)">
+    <rect x="5" y="6" width="304" height="384" rx="18" fill="#4A4A55" opacity="0.18"/>
+    <rect x="0" y="0" width="304" height="384" rx="18" fill="#DFE5DA" stroke="#4A4A55" stroke-width="2.5"/>
+    <rect x="0" y="0" width="304" height="226" rx="18" fill="url(#halftone)"/>
+    <circle cx="24" cy="27" r="13" fill="#7F9183" stroke="#4A4A55" stroke-width="2"/>
+    <text x="24" y="32.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">2</text>
+    <text x="44" y="25" font-size="16" font-weight="bold">Ours: CHR</text>
+    <text x="44" y="43" font-size="12" fill="#6B6B76">canonical hindsight replay</text>
+
+    <path d="M10,198 Q80,193 152,198 T294,197" fill="none" stroke="#B9A78F" stroke-width="3" stroke-linecap="round"/>
+    <use xlink:href="#alice" href="#alice" x="40" y="196"/>
+    <use xlink:href="#speechBubble" href="#speechBubble"/>
+    <text x="55" y="98.5" text-anchor="middle" font-size="14.5" font-weight="bold">“bridge!”</text>
+    <use xlink:href="#bobListening" href="#bobListening" x="118" y="196"/>
+    <path d="M146,138 Q196,84 236,140" fill="none" stroke="#4A4A55" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrowHead)"/>
+    <use xlink:href="#mill" href="#mill" x="200" y="196"/>
+    <use xlink:href="#bridge" href="#bridge" x="262" y="196"/>
+    <use xlink:href="#goalFlag" href="#goalFlag" x="262" y="176"/>
+    <text x="257" y="163" text-anchor="end" font-size="11.5" fill="#B5706B">goal</text>
+    <text x="40" y="214" text-anchor="middle" font-size="12">Alice</text>
+    <text x="118" y="214" text-anchor="middle" font-size="12">Bob</text>
+    <text x="200" y="214" text-anchor="middle" font-size="12">Mill</text>
+    <text x="262" y="214" text-anchor="middle" font-size="12">Bridge</text>
+
+    <rect x="14" y="232" width="276" height="84" rx="10" fill="#FBF8F3" stroke="#4A4A55" stroke-width="2"/>
+    <rect x="24" y="222" width="122" height="20" rx="8" fill="#D9C8B4" stroke="#4A4A55" stroke-width="1.8"/>
+    <text x="85" y="236.5" text-anchor="middle" font-size="11.5" font-weight="bold">Bob’s replay diary</text>
+    <g transform="translate(277,245) rotate(38)" stroke="#4A4A55" stroke-linejoin="round">
+      <rect x="-4.5" y="-24" width="9" height="24" fill="#CDB380" stroke-width="1.8"/>
+      <path d="M-4.5,0 L0,9 L4.5,0 Z" fill="#F1DFCF" stroke-width="1.8"/>
+    </g>
+    <text x="72" y="260" text-anchor="middle" font-size="11.5" fill="#6B6B76">word in the diary</text>
+    <text x="212" y="260" text-anchor="middle" font-size="11.5" fill="#6B6B76">rewarded goal</text>
+    <text x="44" y="285" text-anchor="middle" font-size="12" fill="#8A8A93">bridge</text>
+    <path d="M24,281 L64,281" fill="none" stroke="#B5706B" stroke-width="1.8" stroke-linecap="round"/>
+    <text x="96" y="286" text-anchor="middle" font-size="16" font-weight="bold" fill="#5F7A66">“mill”</text>
+    <text x="142" y="288" text-anchor="middle" font-size="22" font-weight="bold" fill="#5F7A66">=</text>
+    <text x="212" y="286" text-anchor="middle" font-size="16" font-weight="bold">Mill</text>
+    <text x="152" y="307" text-anchor="middle" font-size="12" fill="#5F7A66">rewritten: Alice’s word for that goal</text>
+
+    <rect x="14" y="328" width="276" height="44" rx="14" fill="#BECBB8" stroke="#4A4A55" stroke-width="2"/>
+    <text x="152" y="346" text-anchor="middle" font-size="14" font-weight="bold">Bob follows Alice’s word</text>
+    <text x="152" y="363" text-anchor="middle" font-size="12">8 goals: 73% (no hindsight: 42%)</text>
+  </g>
+
+  <!-- Panel 3: CHR + GLT -->
+  <g transform="translate(648,8)">
+    <rect x="5" y="6" width="304" height="384" rx="18" fill="#4A4A55" opacity="0.18"/>
+    <rect x="0" y="0" width="304" height="384" rx="18" fill="#D9E1E7" stroke="#4A4A55" stroke-width="2.5"/>
+    <rect x="0" y="0" width="304" height="226" rx="18" fill="url(#halftone)"/>
+    <circle cx="24" cy="27" r="13" fill="#6F8796" stroke="#4A4A55" stroke-width="2"/>
+    <text x="24" y="32.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">3</text>
+    <text x="44" y="25" font-size="16" font-weight="bold">Ours: CHR + GLT</text>
+    <text x="44" y="43" font-size="12" fill="#6B6B76">goal-grounded listener training</text>
+
+    <path d="M10,198 Q80,193 152,198 T294,197" fill="none" stroke="#B9A78F" stroke-width="3" stroke-linecap="round"/>
+    <use xlink:href="#alice" href="#alice" x="40" y="196"/>
+    <use xlink:href="#speechBubble" href="#speechBubble"/>
+    <text x="55" y="98.5" text-anchor="middle" font-size="14.5" font-weight="bold">“bridge!”</text>
+    <use xlink:href="#bobListening" href="#bobListening" x="112" y="196"/>
+    <g stroke="#4A4A55" stroke-width="1.8">
+      <circle cx="152" cy="84" r="7.5" fill="#C9A9A6"/>
+      <circle cx="186" cy="84" r="7.5" fill="#A8B5A2"/>
+      <circle cx="220" cy="84" r="7.5" fill="#CDB380"/>
+      <circle cx="254" cy="84" r="7.5" fill="#9FB1BC"/>
+      <circle cx="288" cy="84" r="7.5" fill="#D9C8B4"/>
+      <circle cx="135" cy="114" r="7.5" fill="#A8B5A2"/>
+      <circle cx="169" cy="114" r="7.5" fill="#CDB380"/>
+      <circle cx="203" cy="114" r="7.5" fill="#9FB1BC"/>
+      <circle cx="237" cy="114" r="7.5" fill="#C9A9A6"/>
+      <circle cx="271" cy="114" r="7.5" fill="#A8B5A2"/>
+      <circle cx="152" cy="144" r="7.5" fill="#D9C8B4"/>
+      <circle cx="186" cy="144" r="7.5" fill="#C9A9A6"/>
+      <circle cx="220" cy="144" r="7.5" fill="#A8B5A2"/>
+      <circle cx="254" cy="144" r="7.5" fill="#CDB380"/>
+      <circle cx="288" cy="144" r="7.5" fill="#9FB1BC"/>
+    </g>
+    <circle cx="136" cy="170" r="9" fill="#FBF8F3" stroke="#4A4A55" stroke-width="2"/>
+    <path d="M131,173 L141,167" fill="none" stroke="#B5706B" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="136" cy="170" r="1.6" fill="#4A4A55"/>
+    <path d="M150,176 Q192,160 228,180" fill="none" stroke="#4A4A55" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrowHead)"/>
+    <use xlink:href="#bridge" href="#bridge" x="262" y="196"/>
+    <use xlink:href="#goalFlag" href="#goalFlag" x="262" y="176"/>
+    <text x="40" y="214" text-anchor="middle" font-size="12">Alice</text>
+    <text x="112" y="214" text-anchor="middle" font-size="12">Bob</text>
+    <text x="214" y="214" text-anchor="middle" font-size="12">16 landmarks</text>
+
+    <rect x="14" y="231" width="276" height="92" rx="12" fill="#FBF8F3" stroke="#4A4A55" stroke-width="1.8"/>
+    <rect x="24" y="220" width="206" height="20" rx="8" fill="#D9C8B4" stroke="#4A4A55" stroke-width="1.8"/>
+    <text x="127" y="234.5" text-anchor="middle" font-size="11.5" font-weight="bold">5 parts added to Bob’s training</text>
+    <g font-size="11.5">
+      <circle cx="29" cy="252.5" r="4.4" fill="#B5838D" stroke="#4A4A55" stroke-width="1.4"/>
+      <text x="41" y="256.5"><tspan font-weight="bold">Supervision:</tspan> aim at the named goal</text>
+      <circle cx="29" cy="267.9" r="4.4" fill="#CDB380" stroke="#4A4A55" stroke-width="1.4"/>
+      <text x="41" y="271.9"><tspan font-weight="bold">Unused words:</tspan> pair them with goals</text>
+      <circle cx="29" cy="283.3" r="4.4" fill="#7F9183" stroke="#4A4A55" stroke-width="1.4"/>
+      <text x="41" y="287.3"><tspan font-weight="bold">Exploration:</tspan> guided trips to goals</text>
+      <circle cx="29" cy="298.7" r="4.4" fill="#6F8796" stroke="#4A4A55" stroke-width="1.4"/>
+      <text x="41" y="302.7"><tspan font-weight="bold">Every word:</tspan> learn from all goals</text>
+      <circle cx="29" cy="314.1" r="4.4" fill="#B5706B" stroke="#4A4A55" stroke-width="1.4"/>
+      <text x="41" y="318.1"><tspan font-weight="bold">Bounded targets:</tspan> clipped, Huber loss</text>
+    </g>
+
+    <rect x="14" y="328" width="276" height="44" rx="14" fill="#B9C8D3" stroke="#4A4A55" stroke-width="2"/>
+    <text x="152" y="346" text-anchor="middle" font-size="14" font-weight="bold">Still works with many goals</text>
+    <text x="152" y="363" text-anchor="middle" font-size="12">8 / 12 / 16 goals: 99 / 96 / 93%</text>
+  </g>
+
+  <!-- connectors between panels -->
+  <g stroke="#4A4A55" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="320" cy="124" r="13" fill="#FBF8F3" stroke-width="2.2"/>
+    <path d="M313,124 L326,124 M321,118.5 L327,124 L321,129.5" fill="none" stroke-width="2.4"/>
+    <circle cx="640" cy="124" r="13" fill="#FBF8F3" stroke-width="2.2"/>
+    <path d="M633,124 L646,124 M641,118.5 L647,124 L641,129.5" fill="none" stroke-width="2.4"/>
+  </g>
+</svg>

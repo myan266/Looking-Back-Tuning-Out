@@ -38,9 +38,9 @@ def fig_mechanism():
     if not res:
         return
     ms = ["none", "naive", "canon"]
-    chr_ = load("canon_rep/mlp_K3_s0.json")
+    chr_ = load("all_rep/mlp_K3_mech.json")
     if chr_:
-        res = dict(res, methods=dict(res["methods"], canon=chr_["methods"]["canon"]))
+        res = dict(res, methods=dict(res["methods"], canon=chr_["methods"]["post_all"]))
     fig, axes = plt.subplots(1, 4, figsize=(7.0, 1.75), gridspec_kw=dict(wspace=0.45))
     titles = [r"$I(G;M)$: speaker channel", r"$I(K;M)$: replay", r"$I(Z;M)$: listener grounding", "message use"]
     for m in ms:
@@ -73,9 +73,9 @@ def fig_dictionary():
     res = load("K3_sparse_mech.json") or load("K3_sparse_all.json")
     if not res or "cooc" not in res["methods"]["naive"]:
         return
-    chr_ = load("canon_rep/mlp_K3_s0.json")
+    chr_ = load("all_rep/mlp_K3_mech.json")
     if chr_:
-        res = dict(res, methods=dict(res["methods"], canon=chr_["methods"]["canon"]))
+        res = dict(res, methods=dict(res["methods"], canon=chr_["methods"]["post_all"]))
     fig, axes = plt.subplots(1, 4, figsize=(5.6, 1.6), gridspec_kw=dict(wspace=0.3))
     k = 0
     for m in ["naive", "canon"]:
