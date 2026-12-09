@@ -1,0 +1,21 @@
+{
+ "hypothesis": "Confirmation on 32 held-out seeds of the last no-teacher rule of the Claude search (r89 own_nav3_sup1).",
+ "k": 16,
+ "listener": "attn",
+ "cohort": "confirm",
+ "candidates": {
+  "claude_no_teacher": {
+   "loss": "rows = arange(32)\nlandmarks = arange(8)\nsame = modes[:, None] == modes[None, :]\nowners = argmax(same, axis=1) == landmarks\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_gap = abs(word_q - stop(clip(all_target, 0, 10)))\nword_small = minimum(word_gap, 1)\nword_error = word_small * (word_gap - word_small / 2)\nevery_goal = sum(owners[None, :] * word_error) / maximum(32 * sum(owners), 1)\nuses = modes[:, None] == landmarks[None, :]\nused = sum(uses, axis=0) > 0\nbelow = landmarks[None, :] < landmarks[:, None]\norphan_rank = sum(below & ~owners[None, :], axis=1)\nspare_rank = sum(below & ~used[None, :], axis=1)\npairing = ~used[:, None] & ~owners[None, :] & (spare_rank[:, None] == orphan_rank[None, :])\nmeaning = where(used, argmax(uses, axis=0), argmax(pairing, axis=1))\nspare = active * ~used[message]\nnormal = active * used[message]\ndecode_error = mean(square(offsets - distance[rows, meaning[message]]), axis=1)\nprepare = sum(spare * decode_error, axis=0) / maximum(sum(spare, axis=0), 1)\nlistener = sum(normal * decode_error, axis=0) / maximum(sum(normal, axis=0), 1)\ngap = abs(q - stop(clip(target, 0, 10)))\nsmall = minimum(gap, 1)\nvalues = mean(2 * owners[goal] * small * (gap - small / 2) + square(speaker - outcome), axis=0)\nreturn values + 2 * every_goal + listener + prepare + signaling / 10",
+   "replay": "return goal",
+   "weights": [
+    0.1,
+    0.1,
+    0,
+    0.3,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

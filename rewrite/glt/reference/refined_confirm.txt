@@ -1,0 +1,6 @@
+reference refined_full_repeat --methods canon --seeds 32 --seed 1 --supervision 0.3 --spare 0.3 --navigator 0.1 --huber --all_goal 2
+reference refined_decode --methods canon --seeds 32 --seed 1 --decode 0.6 --navigator 0.1 --huber --all_goal 2
+reference refined_decode_owner --methods canon --seeds 32 --seed 1 --decode 1.0 --decode_split --owner_td --navigator 0.3 --huber --all_goal 2
+door refined_full_repeat --methods canon --seeds 32 --seed 1 --supervision 0.3 --spare 0.3 --navigator 0.1 --huber --all_goal 2
+door refined_decode --methods canon --seeds 32 --seed 1 --decode 0.6 --navigator 0.1 --huber --all_goal 2
+door refined_decode_owner --methods canon --seeds 32 --seed 1 --decode 1.0 --decode_split --owner_td --navigator 0.3 --huber --all_goal 2

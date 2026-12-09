@@ -1,0 +1,9 @@
+navigator10 --methods canon --seeds 8 --navigator 0.1
+full_no_navigator --methods canon --seeds 8 --supervision 0.3 --spare 0.3 --huber --all_goal 2
+supervision_only --methods canon --seeds 8 --supervision 0.3
+rules_navigator30 --methods none,naive,consistent --seeds 8 --navigator 0.3
+confirm_canon --methods canon --seeds 32 --seed 1
+confirm_navigator30 --methods canon --seeds 32 --seed 1 --navigator 0.3
+confirm_guided --methods canon --seeds 32 --seed 1 --supervision 0.3 --navigator 0.3
+confirm_full --methods canon --seeds 32 --seed 1 --supervision 0.3 --spare 0.3 --navigator 0.1 --huber --all_goal 2
+confirm_rules_navigator30 --methods none,naive,consistent --seeds 32 --seed 1 --navigator 0.3

@@ -1,0 +1,4 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+canon       success(joint act) 0.994 ± 0.002 | joint steps 14.65 | listener reached goal 0.994 | msg-use 0.625 ± 0.004 | train joint-act any/true 0.688/0.557 | AUC 0.625 (109s)
+            listener ends at goal 0.988, other landmark 0.000, nowhere 0.012 | goal door held: all steps 0.760, while listener at goal 1.000 | reached with shuffled messages 0.369 | distinct words 3.00

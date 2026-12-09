@@ -1,0 +1,126 @@
+{
+ "hypothesis": "Confirmation on 32 held-out seeds: reference arms, their clipped versions, and the best rules with and without a teacher.",
+ "k": 12,
+ "listener": "attn",
+ "cohort": "confirm",
+ "candidates": {
+  "chr": {
+   "note": "CHR alone",
+   "loss": "values = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nreturn values + signaling / 10",
+   "weights": [
+    0.1,
+    0.1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "guided": {
+   "note": "CHR + goal supervision + scripted exploration (30% of episodes)",
+   "loss": "values = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + (listener + signaling) / 10",
+   "weights": [
+    0.1,
+    0.1,
+    0,
+    0.3,
+    0,
+    0,
+    0
+   ]
+  },
+  "selected": {
+   "note": "the loss selected in the earlier 30-round search on the shared MLP",
+   "loss": "rows = arange(32)\nlandmarks = arange(8)\nother_move = arange(5)[None, :] != action[:, None]\nbest_other = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(target - best_other, 0, 1 / 10))\nmove_error = square(maximum(best_other + move_margin - q, 0))\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_target = stop(all_target)\nword_margin = clip(word_target[rows, goal][:, None] - word_target, 0, 1 / 10)\nrivals = unique[goal][:, None] & unique[None, :] & (all_reward <= 0) & (word_margin > 0)\nword_gap = word_q[rows, goal][:, None] - word_q\nword_error = square(max(where(rivals, maximum(word_margin - word_gap, 0), 0), axis=1))\nrewarded = active * (reward > 0)\nweights = rewarded[:, None] * stack((move_margin > 0, max(rivals, axis=1)), axis=1)\nmembership = goal[:, None] == landmarks[None, :]\ncounts = sum(membership[:, :, None] * weights[:, None, :], axis=0)\nerrors = stack((move_error, word_error), axis=1)\nranking = sum(weights * errors / maximum(counts[goal], 1), axis=0) / maximum(sum(counts > 0, axis=0), 1)\nheard_named = unique[original] & (message == modes[original])\nwrong_arrival = rewarded * heard_named * (goal != original) * (all_reward[rows, original] <= 0)\nvalue_error = square(maximum(word_q[rows, original] - word_target[rows, original], 0))\nnamed_offset = distance[rows, original]\nseparation = distance[rows, goal] - named_offset\nmidpoint = named_offset + separation / 2\nprojection = sum((offsets - midpoint) * separation, axis=1)\nposition_error = square(maximum(projection, 0)) / maximum(sum(square(separation), axis=1), 1 / 1000000)\nlogit_excess = maximum(logits[rows, goal] - logits[rows, original], 0)\ncapped = minimum(logit_excess, 1)\ndecoder_error = where(projection < 0, capped * (logit_excess - capped / 2), 0)\ncorrection = sum(wrong_arrival * (value_error + (position_error + decoder_error) / 2), axis=0) / maximum(sum(wrong_arrival, axis=0), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + ranking[0] / 4 + (ranking[1] + correction + listener + signaling) / 10",
+   "weights": [
+    0.1,
+    0.1,
+    0,
+    0.3,
+    0,
+    0,
+    0
+   ]
+  },
+  "guided_clip": {
+   "note": "reference arm guided with the TD target clipped to [0, 10]",
+   "loss": "values = mean(square(q - stop(clip(target, 0, 10))) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + (listener + signaling) / 10",
+   "weights": [
+    0.1,
+    0.1,
+    0,
+    0.3,
+    0,
+    0,
+    0
+   ]
+  },
+  "selected_clip": {
+   "note": "reference arm selected with every TD target clipped to [0, 10]",
+   "loss": "rows = arange(32)\nlandmarks = arange(8)\nbounded = stop(clip(target, 0, 10))\nother_move = arange(5)[None, :] != action[:, None]\nbest_other = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(bounded - best_other, 0, 1 / 10))\nmove_error = square(maximum(best_other + move_margin - q, 0))\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_target = stop(clip(all_target, 0, 10))\nword_margin = clip(word_target[rows, goal][:, None] - word_target, 0, 1 / 10)\nrivals = unique[goal][:, None] & unique[None, :] & (all_reward <= 0) & (word_margin > 0)\nword_gap = word_q[rows, goal][:, None] - word_q\nword_error = square(max(where(rivals, maximum(word_margin - word_gap, 0), 0), axis=1))\nrewarded = active * (reward > 0)\nweights = rewarded[:, None] * stack((move_margin > 0, max(rivals, axis=1)), axis=1)\nmembership = goal[:, None] == landmarks[None, :]\ncounts = sum(membership[:, :, None] * weights[:, None, :], axis=0)\nerrors = stack((move_error, word_error), axis=1)\nranking = sum(weights * errors / maximum(counts[goal], 1), axis=0) / maximum(sum(counts > 0, axis=0), 1)\nheard_named = unique[original] & (message == modes[original])\nwrong_arrival = rewarded * heard_named * (goal != original) * (all_reward[rows, original] <= 0)\nvalue_error = square(maximum(word_q[rows, original] - word_target[rows, original], 0))\nnamed_offset = distance[rows, original]\nseparation = distance[rows, goal] - named_offset\nmidpoint = named_offset + separation / 2\nprojection = sum((offsets - midpoint) * separation, axis=1)\nposition_error = square(maximum(projection, 0)) / maximum(sum(square(separation), axis=1), 1 / 1000000)\nlogit_excess = maximum(logits[rows, goal] - logits[rows, original], 0)\ncapped = minimum(logit_excess, 1)\ndecoder_error = where(projection < 0, capped * (logit_excess - capped / 2), 0)\ncorrection = sum(wrong_arrival * (value_error + (position_error + decoder_error) / 2), axis=0) / maximum(sum(wrong_arrival, axis=0), 1)\nvalues = mean(square(q - bounded) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + ranking[0] / 4 + (ranking[1] + correction + listener + signaling) / 10",
+   "weights": [
+    0.1,
+    0.1,
+    0,
+    0.3,
+    0,
+    0,
+    0
+   ]
+  },
+  "no_teacher_start": {
+   "note": "BEST_K16 without imitation",
+   "loss": "rows = arange(32)\nlandmarks = arange(8)\nsame = modes[:, None] == modes[None, :]\nowners = argmax(same, axis=1) == landmarks\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_gap = abs(word_q - stop(clip(all_target, 0, 10)))\nword_small = minimum(word_gap, 1)\nword_error = word_small * (word_gap - word_small / 2)\nevery_goal = mean(word_error)\nused = sum(modes[:, None] == landmarks[None, :], axis=0) > 0\nbelow = landmarks[None, :] < landmarks[:, None]\norphan_rank = sum(below & ~owners[None, :], axis=1)\nspare_rank = sum(below & ~used[None, :], axis=1)\npairing = ~used[:, None] & ~owners[None, :] & (spare_rank[:, None] == orphan_rank[None, :])\npartner = argmax(pairing, axis=1)\nspare = active * ~used[message]\nnormal = active * used[message]\nspare_error = mean(square(offsets - distance[rows, partner[message]]), axis=1)\nprepare = sum(spare * spare_error, axis=0) / maximum(sum(spare, axis=0), 1)\ngap = abs(q - stop(clip(target, 0, 10)))\nsmall = minimum(gap, 1)\nvalues = mean(2 * small * (gap - small / 2) + square(speaker - outcome), axis=0)\nlistener = sum(normal * (semantic + spatial), axis=0) / maximum(sum(normal, axis=0), 1)\nreturn values + 2 * every_goal + 3 * (listener + prepare) / 10 + signaling / 10",
+   "replay": "return goal",
+   "weights": [
+    0.1,
+    0.1,
+    0,
+    0.1,
+    0,
+    0,
+    0
+   ]
+  },
+  "codex_no_teacher": {
+   "loss": "rows = arange(32)\nlandmarks = arange(8)\nsame = modes[:, None] == modes[None, :]\nowners = argmax(same, axis=1) == landmarks\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_gap = abs(word_q - stop(clip(all_target, 0, 10)))\nword_small = minimum(word_gap, 1)\nword_error = word_small * (word_gap - word_small / 2)\nevery_goal = mean(word_error)\nused = sum(modes[:, None] == landmarks[None, :], axis=0) > 0\nbelow = landmarks[None, :] < landmarks[:, None]\norphan_rank = sum(below & ~owners[None, :], axis=1)\nspare_rank = sum(below & ~used[None, :], axis=1)\npairing = ~used[:, None] & ~owners[None, :] & (spare_rank[:, None] == orphan_rank[None, :])\npartner = argmax(pairing, axis=1)\nfirst_owner = argmax(modes[None, :] == landmarks[:, None], axis=1)\nassigned = where(used[message], first_owner[message], partner[message])\nposition_error = mean(square(offsets - distance[rows, assigned]), axis=1)\ngap = abs(q - stop(clip(target, 0, 10)))\nsmall = minimum(gap, 1)\nvalues = mean(2 * small * (gap - small / 2) + square(speaker - outcome), axis=0)\nlistener = sum(active * (position_error)) / maximum(sum(active), 1)\nreturn values + 2 * every_goal + 0.6 * listener + signaling / 10",
+   "replay": "return goal",
+   "weights": [
+    0.1,
+    0.1,
+    0,
+    0.1,
+    0,
+    0,
+    0
+   ]
+  },
+  "claude_teacher": {
+   "loss": "rows = arange(32)\nlandmarks = arange(8)\nsame = modes[:, None] == modes[None, :]\nowners = argmax(same, axis=1) == landmarks\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_gap = abs(word_q - stop(clip(all_target, 0, 10)))\nword_small = minimum(word_gap, 1)\nword_error = word_small * (word_gap - word_small / 2)\nevery_goal = mean(word_error)\nlead = distance - 3 * velocity[:, None, :] / 10\naxis = argmax(abs(lead), axis=2)\nalong = take_along_axis(lead, axis[:, :, None], axis=2)[:, :, 0]\nteacher = 1 + 2 * axis + (along >= 0)\ntaught = take_along_axis(all_q, teacher[:, :, None], axis=2)[:, :, 0]\nothers = arange(5)[None, None, :] != teacher[:, :, None]\nshortfall = max(all_q + others / 10, axis=2) - taught\ndemo = sum(active[:, None] * shortfall) / maximum(sum(active) * sum(owners | ~owners), 1)\nused = sum(modes[:, None] == landmarks[None, :], axis=0) > 0\nbelow = landmarks[None, :] < landmarks[:, None]\norphan_rank = sum(below & ~owners[None, :], axis=1)\nspare_rank = sum(below & ~used[None, :], axis=1)\npairing = ~used[:, None] & ~owners[None, :] & (spare_rank[:, None] == orphan_rank[None, :])\npartner = argmax(pairing, axis=1)\nspare = active * ~used[message]\nnormal = active * used[message]\nspare_error = mean(square(offsets - distance[rows, partner[message]]), axis=1)\nprepare = sum(spare * spare_error, axis=0) / maximum(sum(spare, axis=0), 1)\ngap = abs(q - stop(clip(target, 0, 10)))\nsmall = minimum(gap, 1)\nvalues = mean(2 * small * (gap - small / 2) + square(speaker - outcome), axis=0)\nlistener = sum(normal * (semantic + spatial), axis=0) / maximum(sum(normal, axis=0), 1)\nreturn values + 2 * every_goal + 3 * demo + 3 * (listener + prepare) / 10 + signaling / 10",
+   "replay": "return goal",
+   "weights": [
+    0.1,
+    0.1,
+    0,
+    0.1,
+    0,
+    0,
+    0
+   ]
+  },
+  "codex_teacher": {
+   "loss": "ids = arange(8)\nnamed = ids[:, None] == modes[None, :]\noccupied = max(named, axis=1)\nowner = argmax(named, axis=1)\nunclaimed = owner[modes] != ids\nfallback = argmax(unclaimed)\nassigned = where(occupied[message], owner[message], fallback)\nrows = arange(32)\nmotor_goal = owner[modes[goal]]\nmotor_use = active\noffset_goal = assigned\ndelta = distance[rows, motor_goal] - 0.21 * velocity\nx = delta[:, 0]\ny = delta[:, 1]\nscale = 0.6 / maximum(sqrt(sum(square(delta), axis=1) + 0.000001), 0.1)\ndesired = stack((zeros_like(x) + 0.06, -x, x, -y, y), axis=1) * scale[:, None]\naction_error = mean(square(actions - desired), axis=1)\nmotor = sum(motor_use * action_error) / maximum(sum(motor_use), 1)\nposition_error = mean(square(offsets - distance[rows, offset_goal]), axis=1)\nrepair = sum(active * position_error) / maximum(sum(active), 1)\nreturn mean(square(speaker - outcome)) + 0.1 * signaling + motor + 0.6 * repair",
+   "replay": "return original",
+   "weights": [
+    0.1,
+    0.1,
+    0,
+    0.3,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

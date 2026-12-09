@@ -1,0 +1,3 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+K=3 R=3 ask    all tchr_full  success 1.000 ± 0.000 | msg-use 0.659 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 1.58 I(K;L) 1.58 incons 0.00 | AUC 0.932 | cf 1.000/0.007 mid 0.338/0.505 swap 0.796/0.006 | resp 1.00 | ends goal/other/nowhere 0.998/0.002/0.000 | greedy speaker bits 0.00 (713s)
