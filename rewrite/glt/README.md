@@ -24,7 +24,7 @@ The loss has no move-imitation term. The replay data include scripted navigation
 | Path | Contents |
 |---|---|
 | `landmarks/` | Speaker-listener task with K landmarks, attention listener: trainer (`her_slk.py`), rule compiler (`rules.py`), runner (`search_round.py`), pinned environment (`environment.txt`) |
-| `landmarks/rounds/` | Round files. Each holds the candidates of one run as loss, replay rule and exploration weights. `b21`, `b22`, `b23`: K = 8, 12, 16 with the reference arms and the GLT variants. `b27`, `b26`, `b25`: the owner-goal variant at K = 8, 12, 16. `b31`, `b32`, `b33`: leave-one-out ablation at K = 8, 12, 16 |
+| `landmarks/rounds/` | Round files. Each holds the candidates of one run as loss, replay rule and exploration weights. `b21`, `b22`, `b23`: K = 8, 12, 16 with the reference arms and the GLT variants. `b27`, `b26`, `b25`: the owner-goal variant at K = 8, 12, 16. `b31`, `b32`, `b33`: leave-one-out ablation at K = 8, 12, 16. `b37`: replay-rule control at K = 16 |
 | `landmarks/results/` | One summary per candidate: success, per-seed success, learning curve, where episodes end, message interventions |
 | `reference/`, `door/`, `dialogue/` | Two-way reference, hold the door and three-turn dialogue: trainer with the GLT options, the launcher, the batch files that define each variant, and `results/` (summary and log per variant) |
 
@@ -52,14 +52,27 @@ its distance from the table above shows how much two runs of one rule differ.
 
 | Rule | K=8 (`b31`) | K=12 (`b32`) | K=16 (`b33`) |
 |---|---|---|---|
-| Full GLT (repeat of the rule above) | 0.979 ± 0.008 | 0.977 ± 0.009 | pending |
-| without supervision | 0.884 ± 0.015 | 0.829 ± 0.018 | pending |
-| without the unused-word pairing | 0.860 ± 0.028 | 0.917 ± 0.025 | pending |
-| without navigator exploration | 0.975 ± 0.008 | 0.935 ± 0.011 | pending |
-| without the every-word TD term | 0.942 ± 0.014 | 0.870 ± 0.023 | pending |
-| without bounded targets (squared error, no clip) | 0.977 ± 0.010 | 0.937 ± 0.014 | pending |
-| without the clip only | 0.979 ± 0.008 | 0.975 ± 0.010 | pending |
-| without the Huber loss only | 0.967 ± 0.010 | 0.937 ± 0.014 | pending |
+| Full GLT (repeat of the rule above) | 0.979 ± 0.008 | 0.977 ± 0.009 | 0.938 ± 0.011 |
+| without supervision | 0.884 ± 0.015 | 0.829 ± 0.018 | 0.725 ± 0.016 |
+| without the unused-word pairing | 0.860 ± 0.028 | 0.917 ± 0.025 | 0.734 ± 0.024 |
+| without navigator exploration | 0.975 ± 0.008 | 0.935 ± 0.011 | 0.867 ± 0.016 |
+| without the every-word TD term | 0.942 ± 0.014 | 0.870 ± 0.023 | 0.722 ± 0.048 |
+| without bounded targets (squared error, no clip) | 0.977 ± 0.010 | 0.937 ± 0.014 | 0.059 ± 0.021 |
+| without the clip only | 0.979 ± 0.008 | 0.975 ± 0.010 | 0.882 ± 0.034 |
+| without the Huber loss only | 0.967 ± 0.010 | 0.937 ± 0.014 | 0.796 ± 0.023 |
+
+## Replay rule of the sampled-goal term (K=16, `b37`, same 32 seeds)
+
+Each row keeps the GLT loss, the every-word TD term, supervision, the navigator share and the update budget, and
+changes only the replay rule of the first TD term (the candidate field `code`). The difference is paired by seed
+against the full GLT run of `b33`.
+
+| Replay rule of the first term | Success | Full GLT minus this row | Shuffled messages | Words used |
+|---|---|---|---|---|
+| CHR-1 (`canon`, the `glt` run of `b33`) | 0.938 ± 0.011 | | 0.068 | 15.9 |
+| TCHR (`consistent`) | 0.720 ± 0.033 | 0.218 ± 0.036 | 0.066 | 13.6 |
+| Standard relabeling (`naive`) | 0.704 ± 0.023 | 0.235 ± 0.024 | 0.063 | 13.8 |
+| No relabeling (`none`) | 0.647 ± 0.023 | 0.292 ± 0.027 | 0.056 | 13.7 |
 
 ## Other tasks (32 new seeds)
 

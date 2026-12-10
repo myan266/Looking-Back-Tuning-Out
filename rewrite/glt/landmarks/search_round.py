@@ -57,7 +57,8 @@ if summary_path.exists() or arrays_path.exists():
 if jax.default_backend() != 'gpu':
     raise SystemExit("Landmark confirmation runs require a JAX GPU backend.")
 weights = jnp.array(weight_values, dtype=jnp.float32)
-phase = trainer.make_phase(trainer.CODE['canon'], trainer.NU)
+replay_method = candidate.get('code', 'canon')
+phase = trainer.make_phase(trainer.CODE[replay_method], trainer.NU)
 first_seed = 2027000000 + 10000 * goal_count + COHORT_OFFSET[cohort]
 
 
@@ -83,7 +84,7 @@ final, curve, outcome = np.concatenate(finals), np.concatenate(curves), np.conca
 seed_count = len(final)
 summary = dict(
     candidate=candidate_name, k=goal_count, listener=trainer.a.listener, cohort=cohort, seeds=seed_count,
-    run_config=dict(vars(trainer.a), round=round_name, run_tag=run_tag, replay_method='canon',
+    run_config=dict(vars(trainer.a), round=round_name, run_tag=run_tag, replay_method=replay_method,
                     manifest_sha256=hashlib.sha256(round_bytes).hexdigest(),
                     seed_ids=list(range(first_seed, first_seed + seed_count))),
     finite=bool(np.isfinite(final).all()),
